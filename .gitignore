@@ -17,6 +17,9 @@ data/evidence/*
 !data/evidence/contract/
 web/data/evidence/
 occurrences_published.csv
+# Worldwide record-level GBIF table (millions of rows): local build material.
+# The public outputs are the aggregate global_*.csv/json tables and the 0.5-degree geojson.
+data/processed/occurrences_global.csv
 
 # Record-level detail tables live in the private evidence pipeline (scripts/link_detail.py)
 data/processed/uses.csv
