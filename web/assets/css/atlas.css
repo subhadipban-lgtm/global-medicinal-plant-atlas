@@ -152,3 +152,5 @@ footer.atlas a { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .spinner, #scopeNote.is-loading::before { animation: none; border-top-color: rgba(27, 94, 32, 0.25); } }
 .contribute-box { border: 1px solid var(--line, #dde3df); border-left: 4px solid #1b5e20; border-radius: 0.5rem; padding: 0.8rem 1rem; background: #f6faf7; }
 .contribute-box h3 { margin-bottom: 0.35rem; }
+
+.map-trade .map { height: 62vh; min-height: 440px; }

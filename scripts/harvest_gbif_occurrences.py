@@ -17,6 +17,7 @@ import gzip
 import http.client
 import json
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -50,23 +51,50 @@ def log(msg: str) -> None:
     print(f"[{datetime.now(timezone.utc):%H:%M:%S}] {msg}", flush=True)
 
 
-def fetch_json(url: str, retries: int = 8):
+_TLS = threading.local()
+
+
+def _connection() -> http.client.HTTPSConnection:
+    conn = getattr(_TLS, "conn", None)
+    if conn is None:
+        conn = http.client.HTTPSConnection("api.gbif.org", timeout=60)
+        _TLS.conn = conn
+    return conn
+
+
+def _drop_connection() -> None:
+    conn = getattr(_TLS, "conn", None)
+    if conn is not None:
+        try:
+            conn.close()
+        finally:
+            _TLS.conn = None
+
+
+def fetch_json(url: str, retries: int = 8) -> dict:
+    # One keep-alive connection per thread: the GBIF run is handshake-bound, not bandwidth-bound.
+    parts = urllib.parse.urlsplit(url)
+    target = parts.path + ("?" + parts.query if parts.query else "")
     delay = 2.0
     for attempt in range(retries + 1):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-            with urllib.request.urlopen(req, timeout=60) as r:
-                return json.loads(r.read())
-        except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 502, 503, 504) and attempt < retries:
-                retry_after = e.headers.get("Retry-After")
+            conn = _connection()
+            conn.request("GET", target, headers={"User-Agent": UA, "Accept": "application/json"})
+            response = conn.getresponse()
+            body = response.read()
+            if response.status == 200:
+                return json.loads(body)
+            if response.status in (429, 500, 502, 503, 504) and attempt < retries:
+                retry_after = response.getheader("Retry-After")
                 wait = max(float(retry_after) if retry_after else 0.0, delay)
-                log(f"    HTTP {e.code}; retrying in {wait:.0f}s")
+                log(f"    HTTP {response.status}; retrying in {wait:.0f}s")
+                _drop_connection()
                 time.sleep(wait)
                 delay = min(delay * 2, 90)
                 continue
-            raise
+            raise urllib.error.HTTPError(url, response.status, response.reason, response.headers, None)
         except (OSError, http.client.HTTPException, json.JSONDecodeError) as e:
+            _drop_connection()
             if attempt < retries:
                 log(f"    network error {e}; retrying in {delay:.0f}s")
                 time.sleep(delay)

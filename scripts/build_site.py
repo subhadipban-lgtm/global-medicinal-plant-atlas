@@ -125,6 +125,7 @@ NAV = [("index.html", "Atlas", "index"), ("explore.html", "Explore", "explore"),
        ("methods.html", "Methods", "methods"),
        ("data.html", "Data", "data"),
        ("global.html", "Global", "global"),
+        ("trade.html", "Trade", "trade"),
        ("about.html", "About", "about")]
 
 
@@ -1877,7 +1878,64 @@ def main() -> int:
              "methods.html": methods(d).replace("<footer", methodology_flow() + "<footer", 1),
              "data.html": data(d),
              "about.html": about(d),
- "global.html": global_scope(d), "species/index.html": species_index(d)}
+ "global.html": global_scope(d),
+        "trade.html": page(
+            "Trade network | Global Medicinal Plant Atlas",
+            '''<main class="container px-3 px-lg-4 py-3">
+  <h1 class="h4">Trade network</h1>
+  <p class="small">Bilateral UN Comtrade flows for medicinal-plant commodity codes.
+  Imports run from the partner country to the reporting country; exports run the other
+  way. Arc thickness and country circles scale with trade value.</p>
+  <div class="row g-2 align-items-end mb-3">
+    <div class="col-6 col-md-2">
+      <label class="form-label small mb-1" for="trade-hs">HS code</label>
+      <select class="form-select form-select-sm" id="trade-hs"></select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small mb-1" for="trade-year">Year</label>
+      <select class="form-select form-select-sm" id="trade-year"></select>
+    </div>
+    <div class="col-12 col-md-4">
+      <span class="small text-muted d-block mb-1">Flows shown</span>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="checkbox" id="trade-flow-imports" data-trade-flow value="M" checked>
+        <label class="form-check-label small" for="trade-flow-imports">Imports</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="checkbox" id="trade-flow-exports" data-trade-flow value="X" checked>
+        <label class="form-check-label small" for="trade-flow-exports">Exports</label>
+      </div>
+    </div>
+  </div>
+  <div class="map-shell map-trade">
+    <div class="map" id="trade-map" role="application" aria-label="World map of medicinal-plant trade flows"></div>
+    <div class="map-status" id="trade-status" role="status" aria-live="polite">Loading trade data…</div>
+  </div>
+  <p class="small text-muted mt-2">
+    Imports are drawn warm brown, exports blue; thickest arcs carry the most value.
+    <span class="fw-semibold">Green circles</span> mark the reporting countries in the extract.
+  </p>
+  <h2 class="h5 section-title mt-4">Largest flows</h2>
+  <div class="table-responsive">
+    <table class="table table-sm small" id="trade-table">
+      <caption class="small text-muted">Top flows for the current filters, so the numbers stay readable without the map.</caption>
+      <thead><tr><th scope="col">Route</th><th scope="col">Flow</th>
+        <th scope="col" class="text-end">Value</th>
+        <th scope="col" class="text-end">Net weight</th>
+        <th scope="col" class="text-end">USD/kg</th></tr></thead>
+      <tbody><tr><td colspan="5" class="text-muted">Loading…</td></tr></tbody>
+    </table>
+  </div>
+  <p class="small text-muted">Source: UN Comtrade via <code>scripts/fetch_comtrade_unit_values.py</code>,
+  network built by <code>scripts/build_trade_network.py</code>. Country outlines and centroids from
+  Natural Earth (public domain).</p>
+</main>''',
+            "trade",
+            "World map of UN Comtrade medicinal-plant trade flows between Mekong reporters and their partners.",
+            "trade.js",
+            need=("map",),
+        ),
+        "species/index.html": species_index(d)}
     pages.update({f"species/{slug_of(r['species_id'])}.html": species_page(d, r) for r in d["species_master"]})
     for path, content in pages.items():
         target = L.WEB / path

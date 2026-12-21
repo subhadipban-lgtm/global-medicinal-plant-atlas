@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Trade network | Global Medicinal Plant Atlas</title>
+<meta name="description" content="World map of UN Comtrade medicinal-plant trade flows between Mekong reporters and their partners.">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="assets/css/atlas.css" rel="stylesheet">
+<link href="assets/vendor/leaflet/leaflet.css" rel="stylesheet"><link href="assets/vendor/markercluster/MarkerCluster.css" rel="stylesheet"><link href="assets/vendor/markercluster/MarkerCluster.Default.css" rel="stylesheet">
+</head>
+<body data-page="trade">
+<nav class="navbar navbar-expand-md navbar-atlas navbar-dark">
+  <div class="container-fluid px-3 px-lg-4">
+    <a class="navbar-brand" href="index.html">🌿 Global Medicinal Plant Atlas</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#atlasNav" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="atlasNav"><ul class="navbar-nav ms-auto"><a class="nav-link" data-page="index" href="index.html">Atlas</a><a class="nav-link" data-page="explore" href="explore.html">Explore</a><a class="nav-link" data-page="species" href="species/index.html">Species</a><a class="nav-link" data-page="phytomedicine" href="phytomedicine.html">Discovery</a><a class="nav-link" data-page="sustainability" href="sustainability.html">Sustainability</a><a class="nav-link" data-page="methods" href="methods.html">Methods</a><a class="nav-link" data-page="data" href="data.html">Data</a><a class="nav-link" data-page="global" href="global.html">Global</a><a class="nav-link active" data-page="trade" href="trade.html">Trade</a><a class="nav-link" data-page="about" href="about.html">About</a></ul></div>
+  </div>
+</nav>
+<main class="container px-3 px-lg-4 py-3">
+  <h1 class="h4">Trade network</h1>
+  <p class="small">Bilateral UN Comtrade flows for medicinal-plant commodity codes.
+  Imports run from the partner country to the reporting country; exports run the other
+  way. Arc thickness and country circles scale with trade value.</p>
+  <div class="row g-2 align-items-end mb-3">
+    <div class="col-6 col-md-2">
+      <label class="form-label small mb-1" for="trade-hs">HS code</label>
+      <select class="form-select form-select-sm" id="trade-hs"></select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small mb-1" for="trade-year">Year</label>
+      <select class="form-select form-select-sm" id="trade-year"></select>
+    </div>
+    <div class="col-12 col-md-4">
+      <span class="small text-muted d-block mb-1">Flows shown</span>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="checkbox" id="trade-flow-imports" data-trade-flow value="M" checked>
+        <label class="form-check-label small" for="trade-flow-imports">Imports</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="checkbox" id="trade-flow-exports" data-trade-flow value="X" checked>
+        <label class="form-check-label small" for="trade-flow-exports">Exports</label>
+      </div>
+    </div>
+  </div>
+  <div class="map-shell map-trade">
+    <div class="map" id="trade-map" role="application" aria-label="World map of medicinal-plant trade flows"></div>
+    <div class="map-status" id="trade-status" role="status" aria-live="polite">Loading trade data…</div>
+  </div>
+  <p class="small text-muted mt-2">
+    Imports are drawn warm brown, exports blue; thickest arcs carry the most value.
+    <span class="fw-semibold">Green circles</span> mark the reporting countries in the extract.
+  </p>
+  <h2 class="h5 section-title mt-4">Largest flows</h2>
+  <div class="table-responsive">
+    <table class="table table-sm small" id="trade-table">
+      <caption class="small text-muted">Top flows for the current filters, so the numbers stay readable without the map.</caption>
+      <thead><tr><th scope="col">Route</th><th scope="col">Flow</th>
+        <th scope="col" class="text-end">Value</th>
+        <th scope="col" class="text-end">Net weight</th>
+        <th scope="col" class="text-end">USD/kg</th></tr></thead>
+      <tbody><tr><td colspan="5" class="text-muted">Loading…</td></tr></tbody>
+    </table>
+  </div>
+  <p class="small text-muted">Source: UN Comtrade via <code>scripts/fetch_comtrade_unit_values.py</code>,
+  network built by <code>scripts/build_trade_network.py</code>. Country outlines and centroids from
+  Natural Earth (public domain).</p>
+</main>
+<footer class="atlas">
+  <div class="container-fluid px-3 px-lg-4">
+    <div class="row g-3">
+      <div class="col-md-5">
+        <strong>Global Medicinal Plant Atlas</strong> · version 0.9.0 · data as of 2026-11-24<br>
+        Occurrence records from <a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF</a>; names from the GBIF backbone and
+        <a href="https://www.worldfloraonline.org" target="_blank" rel="noopener">World Flora Online</a>; basin boundary
+        <a href="https://doi.org/10.5281/zenodo.7622998" target="_blank" rel="noopener">Tiwari et al. (Zenodo, CC-BY 4.0)</a>;
+        photos © iNaturalist contributors under their own licences.<br>
+        <strong>Dataset DOI: <a href="https://doi.org/10.5281/zenodo.24525569" target="_blank" rel="noopener">10.5281/zenodo.24525569</a></strong> (concept DOI 10.5281/zenodo.24525568).
+      </div>
+      <div class="col-md-4">
+        <a href="https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas" target="_blank" rel="noopener">Source code and documentation</a><br>
+        <a href="https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas/blob/main/docs/QA_REPORT.md" target="_blank" rel="noopener">QA report</a> ·
+        <a href="https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas/blob/main/docs/CONFLICT_REPORT.md" target="_blank" rel="noopener">Conflict report</a> ·
+        <a href="https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas/blob/main/docs/data_dictionary.md" target="_blank" rel="noopener">Data dictionary</a>
+      </div>
+      <div class="col-md-3 text-md-end">Research resource; not medical advice.<br><a href="about.html">Contact</a></div>
+    </div>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="assets/vendor/leaflet/leaflet.js"></script><script src="assets/vendor/markercluster/leaflet.markercluster.js"></script><script src="assets/js/common.js"></script><script src="assets/js/map.js"></script><script src="assets/js/trade.js"></script>
+</body>
+</html>

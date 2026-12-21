@@ -72,6 +72,7 @@ if [ ! -f data/raw/inat_photos.json ] && git rev-parse --git-dir >/dev/null 2>&1
   run "$PYTHON" scripts/rebuild_photo_cache.py --ref HEAD
 fi
 run $PYTHON scripts/build_global_analyses.py
+if [ -f data/raw/comtrade/bilateral_trade_unit_values.csv ]; then run "$PYTHON" scripts/build_trade_network.py; else echo "skipping trade network: data/raw/comtrade/bilateral_trade_unit_values.csv missing"; fi
 run "$PYTHON" scripts/build_site.py
 run "$PYTHON" scripts/qa_checks.py
 if command -v node >/dev/null; then run node scripts/browser_checks.js; run "$PYTHON" scripts/qa_checks.py; else echo "node not found: skipping the browser checks"; fi
