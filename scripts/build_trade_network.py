@@ -22,6 +22,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 TRADE_DIR = ROOT / "data" / "raw" / "comtrade"
 BILATERAL = TRADE_DIR / "bilateral_trade_unit_values.csv"
+SUMMARY = TRADE_DIR / "summary_by_hs_flow_year.csv"
+MATERIAL_TABLE = ROOT / "data" / "processed" / "trade_material_summary.csv"
 CENTROID_CACHE = ROOT / "data" / "raw" / "baselayers" / "ne_50m_admin_0_countries_v5.1.2.geojson"
 OUT = ROOT / "web" / "data" / "comtrade_network.json"
 
@@ -108,6 +110,20 @@ def load_centroids() -> dict[str, tuple[float, float]]:
     return out
 
 
+def write_material_table() -> None:
+    """Committed per-material totals, so the numbers exist outside the raw cache."""
+    if not SUMMARY.exists():
+        print("No summary table yet; skipping trade_material_summary.csv")
+        return
+    summary = pd.read_csv(SUMMARY)
+    summary.insert(1, "material", summary["cmdCode"].astype(str).map(
+        lambda c: MATERIAL_LABELS.get(c, c)
+    ))
+    MATERIAL_TABLE.parent.mkdir(parents=True, exist_ok=True)
+    summary.to_csv(MATERIAL_TABLE, index=False)
+    print(f"{len(summary)} rows -> {MATERIAL_TABLE.relative_to(ROOT)}")
+
+
 def main() -> None:
     if not BILATERAL.exists():
         raise SystemExit(
@@ -173,7 +189,6 @@ def main() -> None:
                 "period": str(row.period),
                 "cmdCode": str(row.cmdCode),
                 "material": MATERIAL_LABELS.get(str(row.cmdCode), str(row.cmdCode)),
-                "cmdDesc": row.cmdDesc if isinstance(row.cmdDesc, str) else str(row.cmdCode),
                 "value_usd": round(value, 2),
                 "net_wgt_kg": None if pd.isna(row.netWgt) else round(float(row.netWgt), 2),
                 "uv_usd_per_kg": None if pd.isna(uv) else round(float(uv), 3),
@@ -210,6 +225,8 @@ def main() -> None:
     )
     if missing:
         print(f"No centroid for {sorted(missing)}; those rows are dropped.")
+
+    write_material_table()
 
 
 if __name__ == "__main__":

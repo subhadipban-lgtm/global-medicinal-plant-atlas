@@ -1939,7 +1939,7 @@ def main() -> int:
   Natural Earth (public domain).</p>
 </main>''',
             "trade",
-            "World map of UN Comtrade medicinal-plant trade flows between Mekong reporters and their partners.",
+            "World map of UN Comtrade medicinal-plant trade flows between reporting countries and their partners.",
             "trade.js",
             need=("map",),
         ),
