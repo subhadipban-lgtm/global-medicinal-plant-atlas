@@ -84,13 +84,34 @@ def batched(it, size: int = 50_000):
         yield batch
 
 
+def harvest_stream(taxa: dict[str, dict]):
+    """Flat (taxon_key, species_row, record) stream over the API-harvest checkpoints."""
+    for key, path in harvest_files():
+        sp = taxa.get(key)
+        if sp is None:
+            continue
+        n = 0
+        for rec in iter_records(path):
+            n += 1
+            yield key, sp, rec
+        print(f"  {sp['species_id']:34} {n:8d} records", flush=True)
+
+
 def main() -> int:
     if not RAW.exists():
         print(f"no worldwide harvest at {RAW}; run harvest_gbif_occurrences.py --global first")
         return 0
+    return run(harvest_stream(taxon_lookup()))
 
+
+def run(records) -> int:
+    """Aggregate a flat (taxon_key, species_row, record) stream into the global tables.
+
+    Both routes feed this: the occurrence-search harvest and a GBIF download
+    archive (scripts/build_global_from_download.py), so the aggregation itself
+    exists once.
+    """
     basin = basin_geometry()
-    taxa = taxon_lookup()
     seen: set[str] = set()
     n_total = n_in = n_out = 0
     by_sp: dict[str, dict] = {}
@@ -104,80 +125,75 @@ def main() -> int:
     with occ_path.open("w", encoding="utf-8", newline="") as out_fh:
         writer = csv.DictWriter(out_fh, fieldnames=OCC_COLS, lineterminator="\n")
         writer.writeheader()
-        for key, path in harvest_files():
-            sp = taxa.get(key)
-            if sp is None:
-                continue
-            for batch in batched(iter_records(path)):
-                keep = []
-                for rec in batch:
-                    oid = str(rec.get("occurrenceID") or rec.get("key") or "")
-                    if oid:
-                        if oid in seen:
-                            continue
-                        seen.add(oid)
-                    keep.append((oid, rec))
-                coords = [(i, float(r.get("decimalLongitude")), float(r.get("decimalLatitude")))
-                          for i, (_, r) in enumerate(keep)
-                          if r.get("decimalLongitude") is not None and r.get("decimalLatitude") is not None]
-                inside = set()
-                if coords:
-                    idx, xs, ys = zip(*coords)
-                    hits = shapely.contains_xy(basin, np.array(xs), np.array(ys))
-                    inside = {i for i, h in zip(idx, hits) if h}
-                has_xy = {c[0] for c in coords}
-                for i, (oid, rec) in enumerate(keep):
-                    lon, lat = rec.get("decimalLongitude"), rec.get("decimalLatitude")
-                    flag = ("no_coordinates" if i not in has_xy
-                            else "in_basin" if i in inside else "outside_basin")
-                    row = {
-                        "occurrenceID": oid,
-                        "species_id": sp["species_id"],
-                        "accepted_name": sp["accepted_name"],
-                        "gbif_taxon_key": key,
-                        "basisOfRecord": rec.get("basisOfRecord") or "",
-                        "eventDate": rec.get("eventDate") or "",
-                        "year": rec.get("year") or "",
-                        "decimalLatitude": lat if lat is not None else "",
-                        "decimalLongitude": lon if lon is not None else "",
-                        "coordinateUncertaintyInMeters": rec.get("coordinateUncertaintyInMeters") or "",
-                        "country": rec.get("country") or "",
-                        "countryCode": rec.get("countryCode") or "",
-                        "stateProvince": rec.get("stateProvince") or "",
-                        "datasetKey": rec.get("datasetKey") or "",
-                        "datasetName": rec.get("datasetName") or "",
-                        "basin_flag": flag,
-                    }
-                    writer.writerow(row)
-                    n_total += 1
-                    n_in += flag == "in_basin"
-                    n_out += flag == "outside_basin"
+        for batch in batched(records):
+            keep = []
+            for key, sp, rec in batch:
+                oid = str(rec.get("occurrenceID") or rec.get("key") or "")
+                if oid:
+                    if oid in seen:
+                        continue
+                    seen.add(oid)
+                keep.append((oid, key, sp, rec))
+            coords = [(i, float(r.get("decimalLongitude")), float(r.get("decimalLatitude")))
+                      for i, (_, _, _, r) in enumerate(keep)
+                      if r.get("decimalLongitude") is not None and r.get("decimalLatitude") is not None]
+            inside = set()
+            if coords:
+                idx, xs, ys = zip(*coords)
+                hits = shapely.contains_xy(basin, np.array(xs), np.array(ys))
+                inside = {i for i, h in zip(idx, hits) if h}
+            has_xy = {c[0] for c in coords}
+            for i, (oid, key, sp, rec) in enumerate(keep):
+                lon, lat = rec.get("decimalLongitude"), rec.get("decimalLatitude")
+                flag = ("no_coordinates" if i not in has_xy
+                        else "in_basin" if i in inside else "outside_basin")
+                row = {
+                    "occurrenceID": oid,
+                    "species_id": sp["species_id"],
+                    "accepted_name": sp["accepted_name"],
+                    "gbif_taxon_key": key,
+                    "basisOfRecord": rec.get("basisOfRecord") or "",
+                    "eventDate": rec.get("eventDate") or "",
+                    "year": rec.get("year") or "",
+                    "decimalLatitude": lat if lat is not None else "",
+                    "decimalLongitude": lon if lon is not None else "",
+                    "coordinateUncertaintyInMeters": rec.get("coordinateUncertaintyInMeters") or "",
+                    "country": rec.get("country") or "",
+                    "countryCode": rec.get("countryCode") or "",
+                    "stateProvince": rec.get("stateProvince") or "",
+                    "datasetKey": rec.get("datasetKey") or "",
+                    "datasetName": rec.get("datasetName") or "",
+                    "basin_flag": flag,
+                }
+                writer.writerow(row)
+                n_total += 1
+                n_in += flag == "in_basin"
+                n_out += flag == "outside_basin"
 
-                    s_ = by_sp.setdefault(sp["species_id"], {
-                        "accepted_name": sp["accepted_name"], "n": 0, "in": 0, "out": 0, "none": 0,
-                        "countries": set()})
-                    s_["n"] += 1
-                    s_["in" if flag == "in_basin" else "out" if flag == "outside_basin" else "none"] += 1
-                    code = row["countryCode"]
-                    if code:
-                        s_["countries"].add(code)
-                        c_ = by_country.setdefault(code, {"country": row["country"], "n": 0,
-                                                          "species": set(), "in": 0})
-                        c_["n"] += 1
-                        c_["species"].add(sp["species_id"])
-                        c_["in"] += flag == "in_basin"
-                    if flag != "no_coordinates":
-                        ci, cj = int(float(lat) // GRID_DEG), int(float(lon) // GRID_DEG)
-                        cell = cells.setdefault((ci, cj), {
-                            "cell_lat": round(ci * GRID_DEG + GRID_DEG / 2, 3),
-                            "cell_lon": round(cj * GRID_DEG + GRID_DEG / 2, 3),
-                            "n_records": 0, "species": set(), "in_basin": False,
-                        })
-                        cell["n_records"] += 1
-                        cell["species"].add(sp["species_id"])
-                        if flag == "in_basin":
-                            cell["in_basin"] = True
-            print(f"  {sp['species_id']:34} {by_sp.get(sp['species_id'], {}).get('n', 0):8d} records", flush=True)
+                s_ = by_sp.setdefault(sp["species_id"], {
+                    "accepted_name": sp["accepted_name"], "n": 0, "in": 0, "out": 0, "none": 0,
+                    "countries": set()})
+                s_["n"] += 1
+                s_["in" if flag == "in_basin" else "out" if flag == "outside_basin" else "none"] += 1
+                code = row["countryCode"]
+                if code:
+                    s_["countries"].add(code)
+                    c_ = by_country.setdefault(code, {"country": row["country"], "n": 0,
+                                                      "species": set(), "in": 0})
+                    c_["n"] += 1
+                    c_["species"].add(sp["species_id"])
+                    c_["in"] += flag == "in_basin"
+                if flag != "no_coordinates":
+                    ci, cj = int(float(lat) // GRID_DEG), int(float(lon) // GRID_DEG)
+                    cell = cells.setdefault((ci, cj), {
+                        "cell_lat": round(ci * GRID_DEG + GRID_DEG / 2, 3),
+                        "cell_lon": round(cj * GRID_DEG + GRID_DEG / 2, 3),
+                        "n_records": 0, "species": set(), "in_basin": False,
+                    })
+                    cell["n_records"] += 1
+                    cell["species"].add(sp["species_id"])
+                    if flag == "in_basin":
+                        cell["in_basin"] = True
 
     if not n_total:
         print("worldwide harvest is empty")
@@ -194,7 +210,7 @@ def main() -> int:
         "n_countries_global": len(v["countries"]),
         "countries_global": ";".join(sorted(v["countries"])),
     } for sid, v in by_sp.items()]
-    sp_rows.sort(key=lambda r: -r["n_records_global"])
+    sp_rows.sort(key=lambda r: (-r["n_records_global"], r["species_id"]))
     L.write_csv(L.PROCESSED / "global_summary_by_species.csv", sp_rows)
 
     # Worldwide 0.5-degree cell aggregation.
@@ -203,7 +219,7 @@ def main() -> int:
         "n_records": c["n_records"], "n_species": len(c["species"]),
         "in_basin": "yes" if c["in_basin"] else "no",
     } for c in cells.values()]
-    grid_rows.sort(key=lambda r: -r["n_records"])
+    grid_rows.sort(key=lambda r: (-r["n_records"], r["cell_lat"], r["cell_lon"]))
     L.write_csv(L.PROCESSED / "global_grid_summary.csv", grid_rows)
 
     # Worldwide reach per country.
@@ -214,7 +230,7 @@ def main() -> int:
         "n_species": len(v["species"]),
         "n_in_basin": v["in"],
     } for code, v in by_country.items()]
-    country_rows.sort(key=lambda r: -r["n_records"])
+    country_rows.sort(key=lambda r: (-r["n_records"], r["countryCode"]))
     L.write_csv(L.PROCESSED / "global_country_summary.csv", country_rows)
 
     # Generalised map points: one feature per occupied cell, weighted by record count.
