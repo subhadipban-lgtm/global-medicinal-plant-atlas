@@ -6,10 +6,15 @@ Pulls bilateral trade value and net weight for HS 1211, 1302, 3301, 300490,
 Set COMTRADE_API_KEY to use the registered-data endpoint (100k rows/call);
 without it the public preview endpoint is used, which caps each response at
 500 rows -- hence one reporterCode per request.
+
+Each (period, cmdCode, reporter) response is cached under data/raw/comtrade/cache
+so an interrupted run (including preview quota exhaustion) resumes instead of
+re-fetching everything.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import time
 from pathlib import Path
@@ -30,7 +35,7 @@ FLOW_CODES = "M,X"  # M = Imports, X = Exports (excludes RX/RM)
 
 # UN M49 reporter codes. Mekong producers first, then major markets.
 #   704 Viet Nam, 764 Thailand, 104 Myanmar, 116 Cambodia, 418 Lao PDR,
-#   156 China, 356 India, 842 USA, 276 Germany, 392 Japan
+#   156 China, 356 India, 842 USA
 REPORTER_CODES = [704, 764, 104, 116, 418, 156, 356, 842]
 PARTNER_CODES: Optional[str] = None  # None = all partners
 
@@ -38,7 +43,9 @@ API_KEY: Optional[str] = os.getenv("COMTRADE_API_KEY", "").strip() or None
 IS_PREMIUM: bool = False  # Set True only for Premium keys
 
 OUTPUT_DIR = Path(__file__).resolve().parent.parent / "data" / "raw" / "comtrade"
+CACHE_DIR = OUTPUT_DIR / "cache"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 if API_KEY:
     BASE_URL = "https://comtradeapi.un.org/data/v1/get/C/A/HS"
@@ -61,8 +68,16 @@ KEY_COLUMNS = [
 ]
 
 
+class QuotaExhausted(RuntimeError):
+    """The call volume quota is spent; stop and keep whatever was collected."""
+
+
+def _cache_path(period: str, cmd_code: str, reporter_code: int) -> Path:
+    return CACHE_DIR / f"{period}_{cmd_code}_{reporter_code}.json"
+
+
 # ---------------------------------------------------------------------------
-# API client with retry & canonical scope pinning
+# API client with retry, caching & canonical scope pinning
 # ---------------------------------------------------------------------------
 def fetch_slice(
     session: requests.Session,
@@ -74,6 +89,11 @@ def fetch_slice(
     max_retries: int = 4,
 ) -> pd.DataFrame:
     """Download one (period, cmdCode, reporter) slice with canonical filters."""
+    cached = _cache_path(period, cmd_code, reporter_code)
+    if cached.exists():
+        with cached.open() as fh:
+            return pd.DataFrame(json.load(fh))
+
     params = {
         "period": period,
         "cmdCode": cmd_code,
@@ -119,7 +139,12 @@ def fetch_slice(
                     f"reporter={reporter_code} hit MAX_RECORDS ({MAX_RECORDS:,}); "
                     "results may be truncated."
                 )
+            with cached.open("w") as fh:
+                json.dump(rows, fh)
             return pd.DataFrame(rows)
+
+        if resp.status_code == 403 and "quota" in resp.text.lower():
+            raise QuotaExhausted(resp.text[:300])
 
         if resp.status_code in (429, 500, 502, 503, 504) and attempt < max_retries:
             retry_after = resp.headers.get("Retry-After", "")
@@ -163,8 +188,8 @@ def clean_and_compute_unit_values(
     raw_df: pd.DataFrame,
 ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Return (bilateral_df, world_df, summary_df) with USD/kg metrics and flags."""
+    empty = pd.DataFrame()
     if raw_df.empty:
-        empty = pd.DataFrame()
         return empty, empty, empty
 
     keep_cols = [c for c in KEY_COLUMNS if c in raw_df.columns]
@@ -295,18 +320,32 @@ def main() -> None:
     print(f"Running UN Comtrade v1 extraction via {mode}...")
 
     frames = []
+    quota_hit = False
     with requests.Session() as session:
         for period in PERIODS:
             for cmd_code in CMD_CODES:
                 for reporter in REPORTER_CODES:
+                    if quota_hit:
+                        break
                     print(f"Fetching {period} / {cmd_code} / reporter {reporter}...")
-                    df_part = fetch_slice(
-                        session, period=period, cmd_code=cmd_code, reporter_code=reporter
-                    )
+                    try:
+                        df_part = fetch_slice(
+                            session, period=period, cmd_code=cmd_code,
+                            reporter_code=reporter,
+                        )
+                    except QuotaExhausted as exc:
+                        print(f"\n[QUOTA] Call volume exhausted: {exc}")
+                        print("Cached slices are kept; re-run later to resume.\n")
+                        quota_hit = True
+                        break
                     print(f"  -> {len(df_part):,} rows")
                     if not df_part.empty:
                         frames.append(df_part)
                     time.sleep(MIN_INTERVAL_SEC)
+                if quota_hit:
+                    break
+            if quota_hit:
+                break
 
     if not frames:
         print("No data returned. Check period availability, reporter codes, or API key.")
@@ -324,8 +363,8 @@ def main() -> None:
     summary_df.to_csv(summary_path, index=False)
 
     print(f"\nSaved {len(bilateral_df):,} bilateral rows -> {bilateral_path}")
-    print(f"Saved {len(world_df):,} World rows     -> {world_path}")
-    print(f"Saved {len(summary_df):,} summary rows   -> {summary_path}\n")
+    print(f"Saved {len(world_df):,} world rows      -> {world_path}")
+    print(f"Saved {len(summary_df):,} summary rows    -> {summary_path}\n")
 
     if not summary_df.empty:
         display_cols = [
