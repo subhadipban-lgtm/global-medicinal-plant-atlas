@@ -1778,6 +1778,13 @@ def global_scope(d: dict) -> str:
         stat("basin share", f"{basin_share:.1f}%", f'{n(summary["n_in_basin"])} records inside the Mekong basin'),
     ])
 
+    harvested = len(list((L.RAW / "gbif_occurrences_global").glob("*.json.gz")))
+    expected = sum(1 for r in d["species_master"]
+                   if r.get("gbif_taxon_key") and r.get("gbif_match_type") != "HIGHERRANK")
+    banner = "" if harvested >= expected else (
+        f'<div class="alert alert-warning small">Harvest in progress: {harvested} of {expected} taxa '
+        'collected worldwide. The numbers below are partial and grow until the harvest finishes.</div>')
+
     country_html = "".join(
         f'<tr><td>{e(r["country"])}</td><td>{e(r["countryCode"])}</td>'
         f'<td class="text-end">{n(int(r["n_records"]))}</td>'
@@ -1798,6 +1805,7 @@ def global_scope(d: dict) -> str:
 <h1 class="h3">Worldwide reach of the atlas taxa</h1>
 <p class="lead">Every atlas taxon is harvested worldwide, not just inside the Mekong basin.
 The same records that the basin analyses use are now also aggregated at global scale.</p>
+{banner}
 <div class="row g-3 my-3">{stats}</div>
 
 <h2 class="h5 mt-4">Worldwide reach by country</h2>
