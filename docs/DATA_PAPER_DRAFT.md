@@ -8,7 +8,8 @@ pharmacological evidence base
 **Authors:** Subhadip Banerjee (Mae Fah Luang University, Thailand; project
 lead) — *author list, order, affiliations to be confirmed.*
 
-**Abstract.** We present the Global Medicinal Plant Atlas, a versioned,
+**Abstract.** We present the Global Medicinal Plant Atlas (v0.9.0 archived on Zenodo
+as the Mekong Medicinal Plant Atlas), a versioned,
 source-cited regional data product covering 333 medicinal plant taxa of the
 six Mekong basin countries, with (1) evidence-graded ethnobotanical and
 pharmacological records, (2) a pilot evidence pipeline mapping 2,317
@@ -139,6 +140,11 @@ public via the Zenodo record.]
 - Atlas Zenodo DOIs: version 10.5281/zenodo.24525569, concept
   10.5281/zenodo.24525568 (the atlas's own tables and occurrences; the
   evidence-pipeline registers are NOT included in the public deposit).
+  v0.9.0 is archived under the atlas's original title; the atlas has since
+  been renamed the Global Medicinal Plant Atlas. Cite the deposit as:
+  Banerjee, S. (2026). *Mekong Medicinal Plant Atlas: occurrence records of medicinal plant
+  taxa in the Mekong River basin* (Version 0.9.0) [Data set]. Zenodo.
+  https://doi.org/10.5281/zenodo.24525569.
 
 ## 9. Limitations
 

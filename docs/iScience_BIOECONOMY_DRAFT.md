@@ -119,6 +119,9 @@ a future coding pass once the coding scope is widened by the authors.
 | compounds_manifest | 119 | 1.0.0 | DOI pending † | DOI pending † | CC-BY-4.0 |
 | network_summary_manifest | 20 | 1.0.0 | DOI pending † | DOI pending † | CC-BY-4.0 |
 
+The 0.9.0 rows are one Zenodo deposit, archived under the atlas's original title (the atlas
+has since been renamed the Global Medicinal Plant Atlas). Cite it as: Banerjee, S. (2026). *Mekong Medicinal Plant Atlas: occurrence records of medicinal plant taxa in the Mekong River basin* (Version 0.9.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24525569.
+
 † DOI pending at submission: the rows state the deposit plan in `zenodo_registry.csv`;
 no DOI was invented. The evidence contract endpoints are aggregate metadata committed in the
 repository (no titles, abstracts or full text); the restricted inputs behind them are not
