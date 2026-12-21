@@ -8,7 +8,7 @@ pharmacological evidence base
 **Authors:** Subhadip Banerjee (Mae Fah Luang University, Thailand; project
 lead) — *author list, order, affiliations to be confirmed.*
 
-**Abstract.** We present the Mekong Medicinal Plant Atlas, a versioned,
+**Abstract.** We present the Global Medicinal Plant Atlas, a versioned,
 source-cited regional data product covering 333 medicinal plant taxa of the
 six Mekong basin countries, with (1) evidence-graded ethnobotanical and
 pharmacological records, (2) a pilot evidence pipeline mapping 2,317
@@ -130,7 +130,7 @@ public via the Zenodo record.]
 
 ## 6. Code Availability
 
-- Atlas: https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas
+- Atlas: https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas
 - Evidence pipeline: **private repository** (restricted access); reviewers and
   collaborators receive read access from the authors on request. A
   restricted-access Zenodo DOI will be minted at the first engine release.

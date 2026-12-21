@@ -32,7 +32,7 @@ import atlas_lib as L  # noqa: E402
 from build_tables import load_sheets, build_spine  # noqa: E402
 
 API = "https://api.gbif.org/v1"
-UA = "mekong-medicinal-plant-atlas/1.0 (https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas)"
+UA = "global-medicinal-plant-atlas/1.0 (https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas)"
 # workbook name -> kind, query, expected family, note.
 #   kind "match":          species/match on the query
 #   kind "search_species": species-rank search result, preferring Plantae and the expected family

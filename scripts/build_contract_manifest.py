@@ -149,7 +149,7 @@ def main() -> int:
     manifest = {
         "schema_version": "1.0",
         "generated": "2026-11-26",
-        "title": "Mekong Medicinal Plant Atlas — evidence contract endpoints: provenance manifest",
+        "title": "Global Medicinal Plant Atlas — evidence contract endpoints: provenance manifest",
         "live_bases": [
             "https://api-service-dyzfz7h7lq-uc.a.run.app/contract/",
             "https://storage.googleapis.com/mekong-evidence-engine-public/contract/",
@@ -159,7 +159,7 @@ def main() -> int:
                  "and are not published. This manifest contains no publication identifiers, DOIs, "
                  "titles, author names or abstract text."),
         "contact": ("Access requests: open an issue at "
-                    "https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas/issues "
+                    "https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas/issues "
                     "or write to the corresponding author listed on the About page."),
         "counts": {
             "endpoints": len(endpoints),

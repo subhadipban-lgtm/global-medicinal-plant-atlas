@@ -1,4 +1,4 @@
-"""Shared helpers for the Mekong Medicinal Plant Atlas build scripts."""
+"""Shared helpers for the Global Medicinal Plant Atlas build scripts."""
 from __future__ import annotations
 
 import csv

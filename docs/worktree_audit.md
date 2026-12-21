@@ -40,7 +40,7 @@
 | M | `web/assets/js/explore.js` | 32 lines added; 0 removed in main |
 | M | `web/assets/js/sustainability.js` | 7 lines added; 4 removed in main |
 | A | `web/data.html` | 258 lines added; 0 removed in main |
-| D | `web/data/dwca/dwca-mekong-medicinal-plant-atlas.zip` | - lines added; - removed in main |
+| D | `web/data/dwca/dwca-global-medicinal-plant-atlas.zip` | - lines added; - removed in main |
 | D | `web/data/dwca/eml.xml` | 0 lines added; 405 removed in main |
 | A | `web/data/geo/bioeconomy_priority_cells.geojson` | 1 lines added; 0 removed in main |
 | A | `web/data/geo/mekong_dams.geojson` | 1 lines added; 0 removed in main |

@@ -59,7 +59,7 @@ WWF_ITEM_ID = "dcfa38b28bc247dca5ee94828eed1df6"
 WWF_QUERY = ("https://services1.arcgis.com/RTK5Unh1Z71JKIiR/ArcGIS/rest/services/Mekong_River_/FeatureServer/0/"
              "query?where=1%3D1&outFields=*&f=geojson")
 
-UA = "mekong-medicinal-plant-atlas/1.0 (https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas)"
+UA = "global-medicinal-plant-atlas/1.0 (https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas)"
 
 
 def download(url: str, dest: Path) -> None:

@@ -24,5 +24,5 @@ what the atlas needs to know about that environment; it does not expose engine c
 - **Restricted inputs**: `data/evidence/` beyond `contract/` (publications.csv with titles and
   abstracts, species_compound.csv, search logs) stays gitignored and unpublished.
 - **Access requests**: open an issue at
-  https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas/issues quoting the endpoint
+  https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas/issues quoting the endpoint
   name and its SHA-256 from `data/evidence_manifest.json`.

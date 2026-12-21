@@ -3,22 +3,22 @@
          xmlns:dc="http://purl.org/dc/terms/"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="eml://ecoinformatics.org/eml-2.1.1 http://rs.gbif.org/schema/eml-gbif-profile/1.1/eml.xsd"
-         packageId="https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas/dwc" system="https://github.com" scope="system">
+         packageId="https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas/dwc" system="https://github.com" scope="system">
   <dataset>
-    <alternateIdentifier>https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas</alternateIdentifier>
-    <title xml:lang="en">Mekong Medicinal Plant Atlas: occurrence records of medicinal plant taxa in the Mekong River basin</title>
+    <alternateIdentifier>https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas</alternateIdentifier>
+    <title xml:lang="en">Global Medicinal Plant Atlas: occurrence records of medicinal plant taxa in the Mekong River basin</title>
     <creator>
-      <organizationName>Mekong Medicinal Plant Atlas project</organizationName>
+      <organizationName>Global Medicinal Plant Atlas project</organizationName>
       <electronicMailAddress>see the atlas contact page</electronicMailAddress>
     </creator>
     <metadataProvider>
-      <organizationName>Mekong Medicinal Plant Atlas project</organizationName>
-      <onlineUrl>https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas</onlineUrl>
+      <organizationName>Global Medicinal Plant Atlas project</organizationName>
+      <onlineUrl>https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas</onlineUrl>
     </metadataProvider>
     <pubDate>2026-11-24</pubDate>
     <language>en</language>
     <abstract>
-      <para>A derived occurrence dataset of 860 medicinal plant names reported from the Mekong River basin and the six basin countries (Cambodia, China, Laos, Myanmar, Thailand, Vietnam). It holds 153798 georeferenced records harvested from the GBIF occurrence API on 2026-11-24 and filtered to records with an open licence, a recognised basis of record and verifiable metadata. 16143 records fall inside the Mekong basin boundary; the remainder are country-level records from the six basin countries. Coordinates of species assessed as threatened or listed in CITES are generalised (3786 records). The records originate from 147 GBIF datasets and remain available from their publishers; this dataset is a filtered and generalised derivative assembled for the Mekong Medicinal Plant Atlas. Records were not re-identified and names are those supplied by GBIF.</para>
+      <para>A derived occurrence dataset of 860 medicinal plant names reported from the Mekong River basin and the six basin countries (Cambodia, China, Laos, Myanmar, Thailand, Vietnam). It holds 153798 georeferenced records harvested from the GBIF occurrence API on 2026-11-24 and filtered to records with an open licence, a recognised basis of record and verifiable metadata. 16143 records fall inside the Mekong basin boundary; the remainder are country-level records from the six basin countries. Coordinates of species assessed as threatened or listed in CITES are generalised (3786 records). The records originate from 147 GBIF datasets and remain available from their publishers; this dataset is a filtered and generalised derivative assembled for the Global Medicinal Plant Atlas. Records were not re-identified and names are those supplied by GBIF.</para>
     </abstract>
     <keywordSet>
       <keyword>Mekong</keyword><keyword>medicinal plants</keyword><keyword>occurrence</keyword>
@@ -388,7 +388,7 @@
         </taxonomicClassification>
       </taxonomicCoverage>
     </coverage>
-    <purpose>To document the recorded occurrence of medicinal plant taxa of the Mekong basin for the Mekong Medicinal Plant Atlas.</purpose>
+    <purpose>To document the recorded occurrence of medicinal plant taxa of the Mekong basin for the Global Medicinal Plant Atlas.</purpose>
     <methods>
       <methodStep><description>Records were retrieved from the GBIF occurrence search API (hasCoordinate=true, hasGeospatialIssue=false) for each species-level atlas taxon in the six basin countries on 2026-11-24 with scripts/harvest_gbif_occurrences.py.</description></methodStep>
       <methodStep><description>Records were kept only if they carry an open licence, a recognised basisOfRecord and either an occurrenceID or an institution code together with a catalogue number.</description></methodStep>
@@ -397,8 +397,8 @@
       <qualityControl><description>No records were re-identified or georeferenced. Automated checks: duplicate occurrence identifiers replaced by GBIF URLs; zero and out-of-range coordinates removed; GBIF records flagged with geospatial issues excluded at query time.</description></qualityControl>
     </methods>
     <contact>
-      <organizationName>Mekong Medicinal Plant Atlas project</organizationName>
-      <onlineUrl>https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas</onlineUrl>
+      <organizationName>Global Medicinal Plant Atlas project</organizationName>
+      <onlineUrl>https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas</onlineUrl>
     </contact>
   </dataset>
 </eml:eml>

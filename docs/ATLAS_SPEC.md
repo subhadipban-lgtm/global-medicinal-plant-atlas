@@ -1,4 +1,4 @@
-# Mekong Medicinal Atlas — map and interface specification
+# Global Medicinal Plant Atlas — map and interface specification
 
 ## Design intent
 One map, eleven switchable layers, one species drawer. A researcher opens it, filters to (say) *Zingiberaceae* + *antidiabetic* + *Cambodia/Laos*, and gets adefensible list to work from. Every point and every claim links back to a source ID.

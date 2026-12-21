@@ -42,7 +42,7 @@ def metadata(manifest: dict) -> dict:
         "upload_type": "dataset",
         "description": (
             "<p>One row per species-publication pair for the 20 pilot taxa of the "
-            "Mekong Medicinal Plant Atlas, covering the full retrieval harvest "
+            "Global Medicinal Plant Atlas, covering the full retrieval harvest "
             f"({manifest['rows']:,} rows; {manifest['unique_publications']:,} distinct "
             "publications after deduplication by DOI, then PMID, then normalised title).</p>"
             "<p>Bibliographic metadata is published for every row. Abstract text is "

@@ -28,7 +28,7 @@ import atlas_lib as L  # noqa: E402
 
 CACHE = L.RAW / "inat_photos.json"
 API = "https://api.inaturalist.org/v1/taxa"
-UA = "mekong-medicinal-plant-atlas/1.0 (https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas)"
+UA = "global-medicinal-plant-atlas/1.0 (https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas)"
 OPEN = {"cc0", "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nc-sa", "cc-by-nd", "cc-by-nc-nd"}
 
 

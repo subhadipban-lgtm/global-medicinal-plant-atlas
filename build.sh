@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the Mekong Medicinal Plant Atlas from the raw inputs.
+# Build the Global Medicinal Plant Atlas from the raw inputs.
 #
 #   ./build.sh                 rebuild everything that does not need the network
 #   ./build.sh --with-harvest  also re-run the network harvests (GBIF, references, photos, WFO)

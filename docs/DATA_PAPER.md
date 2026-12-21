@@ -1,4 +1,4 @@
-# Mekong Medicinal Plant Atlas: occurrence records of medicinal plant taxa in the Mekong River basin
+# Global Medicinal Plant Atlas: occurrence records of medicinal plant taxa in the Mekong River basin
 
 *Data paper draft — version 0.9.0, data as of 2026-11-24. Structured after the GBIF data paper template and the GBIF Metadata Profile. The dataset DOI is not yet minted; it will be added here and in `data/dwc/eml.xml` at the first archived release.*
 
@@ -72,7 +72,7 @@ Occurrence records: CC-BY-NC-4.0 as a compilation; each record keeps its own lic
 
 ## Dataset description
 
-- **Object name:** Mekong Medicinal Plant Atlas occurrence dataset
+- **Object name:** Global Medicinal Plant Atlas occurrence dataset
 - **Format:** Darwin Core Archive (`data/dwc/dwca.zip`), with CSV and GeoJSON for the derived tables and layers
 - **Distribution:** the repository and the atlas site
 - **Licence:** CC-BY-NC-4.0 (occurrence archive)

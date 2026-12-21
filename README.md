@@ -1,8 +1,8 @@
-# Mekong Medicinal Plant Atlas
+# Global Medicinal Plant Atlas
 
 An interactive, source-cited atlas of medicinal plants of the Mekong River basin, published as a static website and a Darwin Core dataset.
 
-**Live site:** https://subhadipban-lgtm.github.io/mekong-medicinal-plant-atlas/ · **Version:** 0.9.0 (data as of 2026-11-24) · **Dataset DOI: not yet minted**
+**Live site:** https://subhadipban-lgtm.github.io/global-medicinal-plant-atlas/ · **Version:** 0.9.0 (data as of 2026-11-24) · **Dataset DOI: not yet minted**
 
 The atlas is a curated inventory, not a complete census of medicinal flora. The macroecology page uses a separate regional dataset; its botanical-country totals are not the atlas count or a basin completeness denominator. See [coverage and expansion](docs/coverage_expansion.md).
 

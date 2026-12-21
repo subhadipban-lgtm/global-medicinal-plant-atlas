@@ -13,7 +13,7 @@ from pathlib import Path
 
 import atlas_lib as L
 
-REPO = "https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas"
+REPO = "https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas"
 STAGE_LABEL = {
     "clinical-study": "Registered clinical study",
     "distinctive-bioactive": "Distinctive bioactive compound",
@@ -372,7 +372,7 @@ def render(d: dict, page) -> str:
   </section>
 </main>
 '''
-    return page("Discovery — Mekong Medicinal Plant Atlas", body, "phytomedicine",
+    return page("Discovery — Global Medicinal Plant Atlas", body, "phytomedicine",
                 "Drug discovery potential, development security and supply sustainability of Mekong medicinal plant taxa (screening layer).",
                 "none.js", need=())
 

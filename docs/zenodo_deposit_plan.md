@@ -32,7 +32,7 @@ already exists and created under a new concept DOI where it does not:
 
 ## Per-dataset metadata to include (checklist)
 
-- **Title**: "Mekong Medicinal Plant Atlas: <dataset name> (version <v>)"
+- **Title**: "Global Medicinal Plant Atlas: <dataset name> (version <v>)"
 - **Authors**: Banerjee, Subhadip; Charoensub, Rawiwan — Medicinal Plant Innovation Centre,
   Mae Fah Luang University, Chiang Rai, Thailand 57100
 - **Description**: the description column of `zenodo_registry.csv`

@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import atlas_lib as L  # noqa: E402
 
 CACHE = L.RAW / "reference_resolution.json"
-UA = "mekong-medicinal-plant-atlas/1.0 (https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas)"
+UA = "global-medicinal-plant-atlas/1.0 (https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas)"
 DOI_RE = re.compile(r"10\.\d{4,9}/[^\s;,)\]]+")
 PMID_RE = re.compile(r"\bPMID[\s:]*(\d{4,9})", re.IGNORECASE)
 PMCID_RE = re.compile(r"\bPMC(\d{4,9})\b", re.IGNORECASE)

@@ -1,4 +1,4 @@
-# QA Report — Mekong Medicinal Atlas (2026-11-24)
+# QA Report — Global Medicinal Plant Atlas (2026-11-24)
 
 ## 0. Public-build scope (2026-11-24)
 

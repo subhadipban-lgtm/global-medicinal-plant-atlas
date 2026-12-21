@@ -146,7 +146,7 @@ def crop_from_zip(url: str, band_indices: list[int], dest_stem: Path) -> dict[in
     archive = tmpdir / "bio.zip"
 
     def _download():
-        req = urllib.request.Request(url, headers={"User-Agent": "mekong-atlas/1.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "global-medicinal-plant-atlas/1.0"})
         with urllib.request.urlopen(req, timeout=600) as r, archive.open("wb") as fh:
             shutil.copyfileobj(r, fh, length=1 << 20)
     with_backoff(_download, Path(url).name)

@@ -60,7 +60,7 @@ IUCN_SEVERITY = ["CR", "EN", "VU", "NT", "LC", "DD"]
 GENERALISE_DEG = {"CR": 0.1, "EN": 0.01, "VU": 0.01}
 UNCERTAINTY_FOR = {0.1: 11000, 0.01: 1100}  # metres: about the half-width of the rounding cell
 DATASET_LICENSE = "https://creativecommons.org/licenses/by-nc/4.0/legalcode"
-REPO_URL = "https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas"
+REPO_URL = "https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas"
 
 
 def s(v) -> str:
@@ -311,7 +311,7 @@ def write_archive(published: list[dict]) -> None:
     n_gen = sum(1 for r in published if r["generalized"] == "yes")
     n_basin = sum(1 for r in published if r["basin_flag"] == "in_basin")
     n_datasets = len({r["dataset_key"] for r in published})
-    title = ("Mekong Medicinal Plant Atlas: occurrence records of medicinal plant taxa in the "
+    title = ("Global Medicinal Plant Atlas: occurrence records of medicinal plant taxa in the "
              "Mekong River basin")
     abstract = (
         f"A derived occurrence dataset of {len(names)} medicinal plant names reported from the Mekong River basin "
@@ -321,7 +321,7 @@ def write_archive(published: list[dict]) -> None:
         f"Mekong basin boundary; the remainder are country-level records from the six basin countries. Coordinates of "
         f"species assessed as threatened or listed in CITES are generalised ({n_gen} records). The records originate "
         f"from {n_datasets} GBIF datasets and remain available from their publishers; this dataset is a filtered and "
-        f"generalised derivative assembled for the Mekong Medicinal Plant Atlas. Records were not re-identified and "
+        f"generalised derivative assembled for the Global Medicinal Plant Atlas. Records were not re-identified and "
         f"names are those supplied by GBIF.")
     temporal = ""
     if years:
@@ -342,11 +342,11 @@ def write_archive(published: list[dict]) -> None:
     <alternateIdentifier>{REPO_URL}</alternateIdentifier>
     <title xml:lang="en">{esc(title)}</title>
     <creator>
-      <organizationName>Mekong Medicinal Plant Atlas project</organizationName>
+      <organizationName>Global Medicinal Plant Atlas project</organizationName>
       <electronicMailAddress>see the atlas contact page</electronicMailAddress>
     </creator>
     <metadataProvider>
-      <organizationName>Mekong Medicinal Plant Atlas project</organizationName>
+      <organizationName>Global Medicinal Plant Atlas project</organizationName>
       <onlineUrl>{REPO_URL}</onlineUrl>
     </metadataProvider>
     <pubDate>{datetime.now(timezone.utc).date().isoformat()}</pubDate>
@@ -382,7 +382,7 @@ def write_archive(published: list[dict]) -> None:
         </taxonomicClassification>
       </taxonomicCoverage>
     </coverage>
-    <purpose>To document the recorded occurrence of medicinal plant taxa of the Mekong basin for the Mekong Medicinal Plant Atlas.</purpose>
+    <purpose>To document the recorded occurrence of medicinal plant taxa of the Mekong basin for the Global Medicinal Plant Atlas.</purpose>
     <methods>
       <methodStep><description>Records were retrieved from the GBIF occurrence search API (hasCoordinate=true, hasGeospatialIssue=false) for each species-level atlas taxon in the six basin countries on 2026-11-24 with scripts/harvest_gbif_occurrences.py.</description></methodStep>
       <methodStep><description>Records were kept only if they carry an open licence, a recognised basisOfRecord and either an occurrenceID or an institution code together with a catalogue number.</description></methodStep>
@@ -391,7 +391,7 @@ def write_archive(published: list[dict]) -> None:
       <qualityControl><description>No records were re-identified or georeferenced. Automated checks: duplicate occurrence identifiers replaced by GBIF URLs; zero and out-of-range coordinates removed; GBIF records flagged with geospatial issues excluded at query time.</description></qualityControl>
     </methods>
     <contact>
-      <organizationName>Mekong Medicinal Plant Atlas project</organizationName>
+      <organizationName>Global Medicinal Plant Atlas project</organizationName>
       <onlineUrl>{REPO_URL}</onlineUrl>
     </contact>
   </dataset>

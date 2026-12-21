@@ -1,4 +1,4 @@
-/* Shared helpers for the Mekong Medicinal Plant Atlas. */
+/* Shared helpers for the Global Medicinal Plant Atlas. */
 (function (global) {
   'use strict';
 

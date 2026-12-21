@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import atlas_lib as L  # noqa: E402
 
 RAW = L.RAW
-UA = "mekong-atlas/1.0"
+UA = "global-medicinal-plant-atlas/1.0"
 SMALL = ["Dams.zip", "Groundwater.zip", "IrrigatedArea.zip", "Wetlands.zip", "SocioEconomic.zip",
          "_SupplementalData.zip", "Streamflow.zip"]
 LULC = ("https://zenodo.org/records/7622998/files/LULC.zip?download=1")

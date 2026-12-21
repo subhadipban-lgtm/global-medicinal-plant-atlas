@@ -39,7 +39,7 @@ import phytomedicine_page  # noqa: E402
 
 VERSION = L.read_json(L.ROOT / "version.json")
 DATA_CUTOFF = VERSION["data_cutoff"]
-REPO = "https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas"
+REPO = "https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas"
 BOOTSTRAP_CSS = ("https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css",
                  "sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH")
 BOOTSTRAP_JS = ("https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js",
@@ -231,7 +231,7 @@ def page(title: str, body: str, active: str, description: str, script: str, need
 <body data-page="{active}">
 <nav class="navbar navbar-expand-md navbar-atlas navbar-dark">
   <div class="container-fluid px-3 px-lg-4">
-    <a class="navbar-brand" href="index.html">🌿 Mekong Medicinal Plant Atlas</a>
+    <a class="navbar-brand" href="index.html">🌿 Global Medicinal Plant Atlas</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#atlasNav" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
     <div class="collapse navbar-collapse" id="atlasNav"><ul class="navbar-nav ms-auto">{links}</ul></div>
   </div>
@@ -241,7 +241,7 @@ def page(title: str, body: str, active: str, description: str, script: str, need
   <div class="container-fluid px-3 px-lg-4">
     <div class="row g-3">
       <div class="col-md-5">
-        <strong>Mekong Medicinal Plant Atlas</strong> · version {e(VERSION["version"])} · data as of {e(DATA_CUTOFF)}<br>
+        <strong>Global Medicinal Plant Atlas</strong> · version {e(VERSION["version"])} · data as of {e(DATA_CUTOFF)}<br>
         Occurrence records from <a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF</a>; names from the GBIF backbone and
         <a href="https://www.worldfloraonline.org" target="_blank" rel="noopener">World Flora Online</a>; basin boundary
         <a href="https://doi.org/10.5281/zenodo.7622998" target="_blank" rel="noopener">Tiwari et al. (Zenodo, CC-BY 4.0)</a>;
@@ -496,12 +496,12 @@ def home(d: dict) -> str:
     countries = "".join(f'<option value="{c}">{e(COUNTRY_NAMES[c])}</option>'
                         for c in sorted(COUNTRY_NAMES, key=lambda c: COUNTRY_NAMES[c]))
     grade_line = " ".join(f'{badge_grade(g)} <span class="text-light">{n(grades.get(g, 0))}</span>' for g in ("A", "B", "C", "D"))
-    return page("Mekong Medicinal Plant Atlas", f'''
+    return page("Global Medicinal Plant Atlas", f'''
 <header class="hero">
   <div class="container-fluid px-3 px-lg-4 py-4 py-lg-5">
     <div class="row g-4 align-items-center">
       <div class="col-lg-7">
-        <h1 class="display-6">Mekong Medicinal Plant Atlas</h1>
+        <h1 class="display-6">Global Medicinal Plant Atlas</h1>
         <p class="lead mt-3">Where medicinal plants of the Mekong basin occur, how they are used, what is known about their chemistry,
         and how strong the evidence behind each statement is — for Cambodia, China (Yunnan), Laos, Myanmar, Thailand and Vietnam.</p>
         <p class="small">A curated inventory of {n(len(sp))} taxa from selected sources, not a complete census of Mekong medicinal flora.
@@ -609,7 +609,7 @@ def explore(d: dict) -> str:
     boxes = "".join(
         f'<div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" value="{g}" id="grade{g}" checked>'
         f'<label class="form-check-label" for="grade{g}">{badge_grade(g)}</label></div>' for g in ("A", "B", "C", "D"))
-    return page("Explore — Mekong Medicinal Plant Atlas", f'''
+    return page("Explore — Global Medicinal Plant Atlas", f'''
 <main class="container-fluid px-3 px-lg-4 py-3">
   <h1 class="h4 mb-1">Occurrence records</h1>
   <p class="text-muted small mb-2">Colour shows the <strong>evidence grade</strong> of each record; filled markers are specimen-based and hollow markers are observations.
@@ -1075,7 +1075,7 @@ def species_page(d: dict, r: dict) -> str:
         gbif_link = '<a href="https://www.gbif.org/species/' + e(r["gbif_taxon_key"]) + '" target="_blank" rel="noopener">GBIF</a> · '
     sust_html = sustain_section(d, sid)
     bio_html = bioeconomy_section(d, sid) + phytomedicine_page.species_section(d, sid)
-    return page(f"{name} — Mekong Medicinal Plant Atlas", f'''
+    return page(f"{name} — Global Medicinal Plant Atlas", f'''
 <main class="container-fluid px-3 px-lg-4 py-3">
   <nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="index.html">Atlas</a></li>
   <li class="breadcrumb-item"><a href="species/index.html">Species</a></li><li class="breadcrumb-item active" aria-current="page">{e(name)}</li></ol></nav>
@@ -1119,11 +1119,11 @@ def species_page(d: dict, r: dict) -> str:
   {sust_html}
   {bio_html}
   <h2 class="h5 section-title">How to cite this page</h2>
-  <div class="citation-box">Mekong Medicinal Plant Atlas (version {e(VERSION["version"])}). <i>{e(name)}</i>. Occurrence data: GBIF (harvested {e(DATA_CUTOFF)}),
+  <div class="citation-box">Global Medicinal Plant Atlas (version {e(VERSION["version"])}). <i>{e(name)}</i>. Occurrence data: GBIF (harvested {e(DATA_CUTOFF)}),
   generalised for sensitive species. Basin boundary: Tiwari et al., Zenodo, doi:10.5281/zenodo.7622998.
   Dataset DOI: <a href="https://doi.org/{e(VERSION["dataset_doi"])}" target="_blank" rel="noopener">https://doi.org/{e(VERSION["dataset_doi"])}</a>.</div>
 </main>
-''', "species", f"{name} in the Mekong Medicinal Plant Atlas", "species.js", base="../")
+''', "species", f"{name} in the Global Medicinal Plant Atlas", "species.js", base="../")
 
 
 def species_index(d: dict) -> str:
@@ -1141,12 +1141,12 @@ def species_index(d: dict) -> str:
                       f'<span class="text-muted">{n(r["n_occurrence_in_basin"])} in basin</span>{ev_link}</li>')
         parts.append(f'<div class="col-md-6 col-xl-4 mb-3"><h3 class="h6"><i>{e(genus)}</i> '
                      f'<span class="text-muted fw-normal">({len(by_genus[genus])})</span></h3><ul class="list-unstyled small">{items}</ul></div>')
-    return page("All taxa — Mekong Medicinal Plant Atlas", f'''
+    return page("All taxa — Global Medicinal Plant Atlas", f'''
 <main class="container-fluid px-3 px-lg-4 py-3">
   <h1 class="h4">All taxa ({len(d["species_master"])})</h1>
   <p class="text-muted small">Alphabetical by genus. After each name: the taxon's best evidence grade, its IUCN category, and the number of its records inside the basin.</p>
   <div class="row">{''.join(parts)}</div>
-</main>''', "species", "All taxa in the Mekong Medicinal Plant Atlas", "none.js", need=(), base="../")
+</main>''', "species", "All taxa in the Global Medicinal Plant Atlas", "none.js", need=(), base="../")
 
 
 def methods(d: dict) -> str:
@@ -1193,7 +1193,7 @@ def methods(d: dict) -> str:
     basis = occ["basis_of_published"]
     river = layers.get("mekong_river_wwf_arcgis (runtime only, not published)", {})
     ne_river = layers.get("mekong_river_naturalearth.geojson", {})
-    return page("Methods — Mekong Medicinal Plant Atlas", f'''
+    return page("Methods — Global Medicinal Plant Atlas", f'''
 <main class="container-fluid px-3 px-lg-4 py-3">
 <p class="small">The two available value-chain studies do not cover any of the 333 atlas taxa; the null result is a coverage limitation, not a finding about the taxa.</p>
   <h1 class="h4">Methods</h1><p class="small">Passing QA means the build is traceable, schema-compliant, and behaves as expected. It does not mean individual scientific claims have been verified.</p>
@@ -1297,7 +1297,7 @@ def methods(d: dict) -> str:
   </ul>
   <p class="small">Quality-assurance results and the conflict report (taxonomic synonyms, country-versus-basin discrepancies, citation errors, coordinate outliers) are in the repository under <code>docs/</code>.</p>
 </main>
-''', "methods", "Methods of the Mekong Medicinal Plant Atlas: sources, evidence grading, coordinate generalisation, software.", "none.js", need=())
+''', "methods", "Methods of the Global Medicinal Plant Atlas: sources, evidence grading, coordinate generalisation, software.", "none.js", need=())
 
 
 def methodology_flow() -> str:
@@ -1343,8 +1343,8 @@ def _doi_cell(r: dict) -> str:
 
 
 def _bibtex(r: dict) -> str:
-    key = "mekong_atlas_" + r["dataset_id"] + "_v" + r["version"].replace(".", "_")
-    title = "Mekong Medicinal Plant Atlas — " + r["dataset_name"] + " (version " + r["version"] + ")"
+    key = "global_atlas_" + r["dataset_id"] + "_v" + r["version"].replace(".", "_")
+    title = "Global Medicinal Plant Atlas — " + r["dataset_name"] + " (version " + r["version"] + ")"
     lines = ["@misc{" + key + ",",
              "  author       = {Banerjee, Subhadip and Charoensub, Rawiwan},",
              "  title        = {" + title + "},",
@@ -1392,7 +1392,7 @@ def data(d: dict) -> str:
     if not cm_path.exists():
         sys.exit("data: data/evidence_manifest.json is missing (run scripts/build_contract_manifest.py)")
     cm = json.loads(cm_path.read_text(encoding="utf-8"))
-    base = "https://subhadipban-lgtm.github.io/mekong-medicinal-plant-atlas/data/evidence/"
+    base = "https://subhadipban-lgtm.github.io/global-medicinal-plant-atlas/data/evidence/"
     ep_rows = []
     for ep in cm["endpoints"]:
         status = ep["access_status"]
@@ -1440,12 +1440,12 @@ def data(d: dict) -> str:
     for r in reg:
         doi = (r.get("version_doi") or "").strip()
         if doi.startswith("10."):
-            cite = (f'Mekong Medicinal Plant Atlas: {e(r["dataset_name"])}, version {e(r["version"])}. '
+            cite = (f'Global Medicinal Plant Atlas: {e(r["dataset_name"])}, version {e(r["version"])}. '
                     f'Banerjee S, Charoensub R. 2026. Zenodo. '
                     f'<a href="https://doi.org/{e(doi)}" target="_blank" rel="noopener">https://doi.org/{e(doi)}</a> '
                     f'(concept DOI {e(r["concept_doi"])}). Licence: {e(r["license"])}.')
         else:
-            cite = (f'Mekong Medicinal Plant Atlas: {e(r["dataset_name"])}, version {e(r["version"])}. '
+            cite = (f'Global Medicinal Plant Atlas: {e(r["dataset_name"])}, version {e(r["version"])}. '
                     f'Banerjee S, Charoensub R. 2026. DOI pending — contact the corresponding author. '
                     f'Licence: {e(r["license"])}.')
         cite_blocks.append(
@@ -1459,7 +1459,7 @@ def data(d: dict) -> str:
     site_doi = VERSION["dataset_doi"]
     concept_doi = VERSION["concept_doi"]
 
-    return page("Data — Mekong Medicinal Plant Atlas", f'''
+    return page("Data — Global Medicinal Plant Atlas", f'''
 <main class="container-fluid px-3 px-lg-4 py-4">
 <p class="small">The two available value-chain studies do not cover any of the 333 atlas taxa; the null result is a coverage limitation, not a finding about the taxa.</p>
   <h1 class="h4">Data catalog</h1><p class="small">Passing QA means the build is traceable, schema-compliant, and behaves as expected. It does not mean individual scientific claims have been verified.</p>
@@ -1513,7 +1513,7 @@ def data(d: dict) -> str:
 
   <h2 class="h5 section-title">5 · How to cite</h2>
   <p class="small">Site-level citation for the atlas as a whole:</p>
-  <div class="citation-box small">Banerjee S, Charoensub R. 2026. Mekong Medicinal Plant Atlas (version {e(VERSION["version"])},
+  <div class="citation-box small">Banerjee S, Charoensub R. 2026. Global Medicinal Plant Atlas (version {e(VERSION["version"])},
   data as of {e(DATA_CUTOFF)}). Zenodo. <a href="https://doi.org/{e(site_doi)}" target="_blank" rel="noopener">https://doi.org/{e(site_doi)}</a>
   (concept DOI {e(concept_doi)}).</div>
   <p class="small mt-3">Per-dataset citation and a ready-to-paste BibTeX entry:</p>
@@ -1539,7 +1539,7 @@ def data(d: dict) -> str:
   dataset name and the DOI version (or the SHA-256 for a contract endpoint) in any error report, so the
   exact build can be identified.</p>
 </main>
-''', "data", "Catalog of every dataset in the Mekong Medicinal Plant Atlas: schema, licence, version and Zenodo DOI.",
+''', "data", "Catalog of every dataset in the Global Medicinal Plant Atlas: schema, licence, version and Zenodo DOI.",
         "data.js", need=("table",))
 
 
@@ -1557,7 +1557,7 @@ def scan_download_links(pages: dict[str, str]) -> list[tuple[str, str]]:
 
 
 def about(d: dict) -> str:
-    return page("About — Mekong Medicinal Plant Atlas", f'''
+    return page("About — Global Medicinal Plant Atlas", f'''
 <main class="container px-3 px-lg-4 py-3">
   <h1 class="h4">About the atlas</h1><p class="small">Passing QA means the build is traceable, schema-compliant, and behaves as expected. It does not mean individual scientific claims have been verified.</p>
   <p class="small text-muted">This page records authorship, affiliation, funding and contact.</p>
@@ -1576,7 +1576,7 @@ def about(d: dict) -> str:
   <p class="small">The atlas covers medicinal vascular plants recorded in the Mekong basin or reported for it from Cambodia, China (Yunnan and Guangxi), Laos, Myanmar, Thailand and Vietnam.
   One entry is an alga and is flagged as such. Occurrence records are not evidence of medicinal use.</p>
 </main>
-''', "about", "About the Mekong Medicinal Plant Atlas", "none.js", need=())
+''', "about", "About the Global Medicinal Plant Atlas", "none.js", need=())
 
 
 def sustainability(d: dict) -> str:
@@ -1639,7 +1639,7 @@ def sustainability(d: dict) -> str:
         sdm_block = '''<div class="alert alert-secondary small"><strong id="climate-screening">SDM scope.</strong> 162 taxa had at least ten occupied 5 km cells and were modelled;
         171 were not assessed (119 with 1&ndash;9 occupied cells, 52 with no in-basin records). Predictors are WorldClim 2.1
         (2.5 arc-min, resolution-matched to the 5 km grid) as a documented substitution for EM-Earth; see the
-        <a href="https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas/blob/main/docs/sdm_methods.md" target="_blank" rel="noopener">SDM methods</a>.</div>'''
+        <a href="https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas/blob/main/docs/sdm_methods.md" target="_blank" rel="noopener">SDM methods</a>.</div>'''
 
     cult_block = ""
     if cult:
@@ -1655,9 +1655,9 @@ def sustainability(d: dict) -> str:
         cult_block = '''<div class="alert alert-secondary small"><strong id="cultivation-screening">Cultivation screening.</strong> Water availability uses WorldClim precipitation and a
         Hargreaves PET estimate in place of GLEAM. Classes are the share of each taxon's climatically suitable range that is water-available and
         already converted land. See the
-        <a href="https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas/blob/main/docs/cultivation_methods.md" target="_blank" rel="noopener">cultivation methods</a>.</div>'''
+        <a href="https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas/blob/main/docs/cultivation_methods.md" target="_blank" rel="noopener">cultivation methods</a>.</div>'''
 
-    return page("Sustainability — Mekong Medicinal Plant Atlas", f'''
+    return page("Sustainability — Global Medicinal Plant Atlas", f'''
 <main class="container-fluid px-3 px-lg-4 py-3">
   <h1 class="h4">Sustainability</h1>
   <p class="text-muted">Medicinal plant diversity, harvest pressure and hydrological risk across the Mekong basin.</p>
@@ -1714,14 +1714,14 @@ def sustainability(d: dict) -> str:
   corpus. For these taxa the pressure score reflects population density and species richness only and should be read as a demographic proxy,
   not as evidence of harvest pressure on the species.</p>
   <p class="small text-muted">By the evidence-weighted mean harvest-pressure proxy across the cells where the taxon occurs
-  (<a href="https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas/blob/main/docs/harvest_pressure_methods.md" target="_blank" rel="noopener">methods</a>).</p>
+  (<a href="https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas/blob/main/docs/harvest_pressure_methods.md" target="_blank" rel="noopener">methods</a>).</p>
   <details class="my-3" open><summary>Harvest-pressure ranked table and evidence flags</summary>
   <div class="table-responsive"><table class="table table-sm table-atlas"><thead><tr><th>Taxon</th><th>Use score</th><th>Mean pressure</th><th>Class</th><th>Confidence</th></tr></thead><tbody>{top_pressure}</tbody></table></div>
   </details>
 
   <h2 id="hydrological-risk" class="h5 mt-4">Hydrological risk</h2>
   <p class="small text-muted">Share of in-basin occurrences within 10 km of a major dam (distance-based proxy, not a measured ecological impact). Fewer than 3 records is flagged as low evidence for interpretation, without changing the underlying class (see
-  <a href="https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas/blob/main/docs/hydrological_methods.md" target="_blank" rel="noopener">methods</a>).</p>
+  <a href="https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas/blob/main/docs/hydrological_methods.md" target="_blank" rel="noopener">methods</a>).</p>
   <details class="my-3" open><summary>Hydrological ranked table and evidence flags</summary>
   <div class="table-responsive"><table class="table table-sm table-atlas"><thead><tr><th>Taxon</th><th class="text-end">In-basin records</th><th class="text-end">Within 10 km</th><th>Class</th><th>Confidence</th></tr></thead><tbody>{top_hydro}</tbody></table></div>
   </details>
@@ -1732,17 +1732,17 @@ def sustainability(d: dict) -> str:
   <details class="my-3"><summary>Pressure, hydrology and screening methods</summary>
   <h2 class="h5 mt-4">Methods and reproducibility</h2>
   <ul class="small">
-    <li><a href="https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas/blob/main/docs/harmonization_methods.md" target="_blank" rel="noopener">Harmonization</a> —
+    <li><a href="https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas/blob/main/docs/harmonization_methods.md" target="_blank" rel="noopener">Harmonization</a> —
       5 km Albers equal-area grid, 31,922 in-basin cells, per-variable resampling rules.</li>
-    <li><a href="https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas/blob/main/docs/harvest_pressure_methods.md" target="_blank" rel="noopener">Harvest pressure</a> —
+    <li><a href="https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas/blob/main/docs/harvest_pressure_methods.md" target="_blank" rel="noopener">Harvest pressure</a> —
       SSP2-2050 population × species richness × evidence-weighted use score.</li>
-    <li><a href="https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas/blob/main/docs/hydrological_methods.md" target="_blank" rel="noopener">Hydrological fragmentation</a> —
+    <li><a href="https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas/blob/main/docs/hydrological_methods.md" target="_blank" rel="noopener">Hydrological fragmentation</a> —
       distance to 232 major dams, 10 km threshold.</li>
     <li><a href="{REPO}/blob/main/docs/sdm_methods.md">Climate model methods and validation</a>.</li>
     <li><a href="{REPO}/blob/main/docs/cultivation_methods.md">Cultivation screening methods</a>.</li>
   </ul>
   <p class="small text-muted">Source data: Tiwari et al. 2023, Zenodo doi:10.5281/zenodo.7803254 (CC-BY-4.0); inventory and provenance in
-  <a href="https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas/blob/main/docs/zenodo7803254_inventory.md" target="_blank" rel="noopener">docs/</a>.</p>
+  <a href="https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas/blob/main/docs/zenodo7803254_inventory.md" target="_blank" rel="noopener">docs/</a>.</p>
   </details>
 </section>
 </main>

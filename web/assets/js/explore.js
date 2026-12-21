@@ -124,7 +124,7 @@
     const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'mekong_medicinal_plant_atlas_selection.csv';
+    a.download = 'global_medicinal_plant_atlas_selection.csv';
     a.click();
     URL.revokeObjectURL(a.href);
   }

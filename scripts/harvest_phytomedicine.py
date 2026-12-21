@@ -43,7 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import atlas_lib as L  # noqa: E402
 
 OUT = L.RAW / "phytomedicine"
-UA = "mekong-medicinal-plant-atlas/0.9 (research build; phytomedicine screening)"
+UA = "global-medicinal-plant-atlas/0.9 (research build; phytomedicine screening)"
 # Local copy of the COCONUT full CSV; point $COCONUT_CSV at it (storage location not recorded here).
 COCONUT_DEFAULT = L.RAW / "coconut_csv-10-2025.csv"
 COCONUT_KEEP = ["identifier", "standard_inchi_key", "name", "canonical_smiles", "molecular_weight",

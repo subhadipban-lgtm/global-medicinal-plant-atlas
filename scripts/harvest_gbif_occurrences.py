@@ -32,7 +32,7 @@ SUMMARY = OUT_DIR / "_harvest_summary.json"
 API = "https://api.gbif.org/v1/occurrence/search"
 COUNTRIES = ["TH", "LA", "VN", "KH", "MM", "CN"]
 PAGE = 300
-UA = "mekong-medicinal-plant-atlas/1.0 (https://github.com/subhadipban-lgtm/mekong-medicinal-plant-atlas)"
+UA = "global-medicinal-plant-atlas/1.0 (https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas)"
 FIELDS = [
     "key", "occurrenceID", "basisOfRecord", "eventDate", "year", "month", "day",
     "scientificName", "acceptedScientificName", "acceptedTaxonKey", "taxonKey", "taxonRank",
