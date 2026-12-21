@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "raw" / "admin1_vascular.json"
 BASE = "https://api.gbif.org/v1/occurrence/search"
-UA = {"User-Agent": "global-medicinal-plant-atlas/0.9 (research; contact: ami.subhadipbanerjee@gmail.com)"}
+UA = {"User-Agent": "global-medicinal-plant-atlas/1.0 (https://github.com/subhadipban-lgtm/global-medicinal-plant-atlas)"}
 COUNTRIES = ["TH", "VN", "CN", "KH", "LA", "MM"]
 SLEEP = 1.1
 RETRIES = 4
