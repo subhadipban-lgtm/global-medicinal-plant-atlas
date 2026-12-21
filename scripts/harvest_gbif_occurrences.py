@@ -78,7 +78,8 @@ def fetch_json(url: str, retries: int = 8):
 
 def page_url(taxon_key: int, offset: int) -> str:
     params = [("taxonKey", taxon_key)]
-    params += [("country", c) for c in COUNTRIES]
+    if COUNTRIES:
+        params += [("country", c) for c in COUNTRIES]
     params += [("hasCoordinate", "true"), ("hasGeospatialIssue", "false"),
                ("limit", PAGE), ("offset", offset)]
     return API + "?" + urllib.parse.urlencode(params)
@@ -111,7 +112,14 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--taxon-key", type=int, action="append", help="harvest only these taxon keys")
     ap.add_argument("--force", action="store_true", help="re-harvest even if a checkpoint exists")
+    ap.add_argument("--global", dest="global_scope", action="store_true",
+                    help="harvest worldwide occurrences, no country filter; writes to gbif_occurrences_global")
     args = ap.parse_args()
+    if args.global_scope:
+        global OUT_DIR, SUMMARY, COUNTRIES
+        OUT_DIR = ROOT / "data" / "raw" / "gbif_occurrences_global"
+        SUMMARY = OUT_DIR / "_harvest_summary.json"
+        COUNTRIES = []
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     rows = list(csv.DictReader(SPECIES_MASTER.open(encoding="utf-8")))

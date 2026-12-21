@@ -124,6 +124,7 @@ NAV = [("index.html", "Atlas", "index"), ("explore.html", "Explore", "explore"),
        ("sustainability.html", "Sustainability", "sustainability"),
        ("methods.html", "Methods", "methods"),
        ("data.html", "Data", "data"),
+       ("global.html", "Global", "global"),
        ("about.html", "About", "about")]
 
 
@@ -1749,6 +1750,85 @@ def sustainability(d: dict) -> str:
 ''', "sustainability", "Macroecology, harvest pressure and hydrological risk for Mekong medicinal plant taxa.", "sustainability.js", need=("map",))
 
 
+def global_scope(d: dict) -> str:
+    summary_path = L.PROCESSED / "global_analysis_summary.json"
+    if not summary_path.exists():
+        return page("Worldwide reach Global Medicinal Plant Atlas",
+                    "<p>The worldwide GBIF harvest has not been run yet "
+                    "(<code>python scripts/harvest_gbif_occurrences.py --global</code>).</p>",
+                    "global", "Worldwide occurrence coverage for the atlas taxa.",
+                    "none.js", need=())
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    species_rows = L.read_csv(L.PROCESSED / "global_summary_by_species.csv")
+    country_rows = L.read_csv(L.PROCESSED / "global_country_summary.csv")
+    total = summary["n_records_global"] or 1
+    basin_share = 100.0 * summary["n_in_basin"] / total
+
+    def stat(label: str, value: str, note: str) -> str:
+        return (f'<div class="col-6 col-md-3"><div class="border rounded p-3 h-100">'
+                f'<div class="h4 mb-1">{value}</div>'
+                f'<div class="small text-muted">{label}</div>'
+                f'<div class="small text-muted">{note}</div></div></div>')
+
+    stats = "".join([
+        stat("worldwide records", n(summary["n_records_global"]), "georeferenced GBIF records"),
+        stat("taxa with records", n(summary["n_species_with_records"]), "of the atlas species list"),
+        stat("countries", n(summary["n_countries"]), "worldwide administrative units"),
+        stat("basin share", f"{basin_share:.1f}%", f'{n(summary["n_in_basin"])} records inside the Mekong basin'),
+    ])
+
+    country_html = "".join(
+        f'<tr><td>{e(r["country"])}</td><td>{e(r["countryCode"])}</td>'
+        f'<td class="text-end">{n(int(r["n_records"]))}</td>'
+        f'<td class="text-end">{n(int(r["n_species"]))}</td>'
+        f'<td class="text-end">{n(int(r["n_in_basin"]))}</td></tr>'
+        for r in country_rows[:20])
+
+    species_html = "".join(
+        f'<tr><td><i>{e(r["accepted_name"])}</i></td>'
+        f'<td class="text-end">{n(int(r["n_records_global"]))}</td>'
+        f'<td class="text-end">{n(int(r["n_in_basin"]))}</td>'
+        f'<td class="text-end">{n(int(r["n_outside_basin"]))}</td>'
+        f'<td class="text-end">{n(int(r["n_countries_global"]))}</td></tr>'
+        for r in species_rows[:40])
+
+    body = f'''
+<main class="container py-4">
+<h1 class="h3">Worldwide reach of the atlas taxa</h1>
+<p class="lead">Every atlas taxon is harvested worldwide, not just inside the Mekong basin.
+The same records that the basin analyses use are now also aggregated at global scale.</p>
+<div class="row g-3 my-3">{stats}</div>
+
+<h2 class="h5 mt-4">Worldwide reach by country</h2>
+<table class="table table-sm table-striped">
+<thead><tr><th>Country</th><th>Code</th><th class="text-end">Records</th>
+<th class="text-end">Taxa</th><th class="text-end">In basin</th></tr></thead>
+<tbody>{country_html}</tbody></table>
+<p class="small text-muted">Top {min(20, len(country_rows))} of {len(country_rows)} countries and territories.</p>
+
+<h2 class="h5 mt-4">Worldwide records per taxon</h2>
+<table class="table table-sm table-striped">
+<thead><tr><th>Taxon</th><th class="text-end">Records</th><th class="text-end">In basin</th>
+<th class="text-end">Outside basin</th><th class="text-end">Countries</th></tr></thead>
+<tbody>{species_html}</tbody></table>
+<p class="small text-muted">Top {min(40, len(species_rows))} of {len(species_rows)} taxa with worldwide records.</p>
+
+<h2 class="h5 mt-4">What is and is not global yet</h2>
+<ul class="small">
+<li>Worldwide occurrence records: harvested at global extent, {n(summary["n_cells"])} occupied
+{summary["cell_size_degrees"]}&deg; cells.</li>
+<li>Basin-clipped analyses (SDM suitability, harvest pressure, hydrological fragmentation,
+bioeconomy priorities): still Mekong-only. They depend on a 5 km equal-area basin grid and on
+basin-masked climate layers.</li>
+<li>The species list itself is still the Mekong inventory of {n(len(d["species_master"]))} taxa;
+extending the list is a curation decision, not a harvest.</li>
+</ul>
+</main>'''
+    return page("Worldwide reach Global Medicinal Plant Atlas", body, "global",
+                "Worldwide occurrence coverage for the atlas taxa: records, countries, basin share.",
+                "none.js", need=())
+
+
 def main() -> int:
     check_contract_schema()
     d = load()
@@ -1796,7 +1876,8 @@ def main() -> int:
              "phytomedicine.html": phytomedicine_page.render(d, page),
              "methods.html": methods(d).replace("<footer", methodology_flow() + "<footer", 1),
              "data.html": data(d),
-             "about.html": about(d), "species/index.html": species_index(d)}
+             "about.html": about(d),
+ "global.html": global_scope(d), "species/index.html": species_index(d)}
     pages.update({f"species/{slug_of(r['species_id'])}.html": species_page(d, r) for r in d["species_master"]})
     for path, content in pages.items():
         target = L.WEB / path
