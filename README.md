@@ -70,7 +70,9 @@ pointing at it): `scripts/link_detail.py` links its record-level tables into `da
 | Script | Purpose |
 |---|---|
 | `harvest_gbif_backbone.py` | Match every name to the GBIF backbone; store names, synonyms and country occurrence counts |
-| `harvest_gbif_occurrences.py` | Harvest georeferenced occurrence records for every species-level taxon |
+| `harvest_gbif_occurrences.py` | Harvest georeferenced occurrence records for every species-level taxon (`--global` for worldwide) |
+| `make_gbif_download_predicate.py` | Write the GBIF download predicate covering every atlas taxon in one request |
+| `build_global_from_download.py` | Aggregate a GBIF SIMPLE_CSV download archive into the global tables |
 | `fetch_baselayers.py` | Basin boundary (Zenodo), river centreline (WWF service / Natural Earth fallback), country outlines |
 | `fetch_wfo.R` | Match names against the World Flora Online backbone with `WorldFlora` |
 | `fetch_photos.py` | CC-licensed iNaturalist photos, name-verified, with attribution |

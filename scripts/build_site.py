@@ -1778,7 +1778,13 @@ def global_scope(d: dict) -> str:
         stat("basin share", f"{basin_share:.1f}%", f'{n(summary["n_in_basin"])} records inside the Mekong basin'),
     ])
 
-    harvested = len(list((L.RAW / "gbif_occurrences_global").glob("*.json.gz")))
+    # Progress comes from the harvest summary: a taxon counts once its file is complete
+    # (the harvester writes <key>.jsonl.gz only when a taxon has finished).
+    raw_global = L.RAW / "gbif_occurrences_global"
+    harvest_summary = raw_global / "_harvest_summary.json"
+    done_keys = set(json.loads(harvest_summary.read_text(encoding="utf-8"))) if harvest_summary.exists() else set()
+    harvested = sum(1 for k in done_keys
+                    if (raw_global / f"{k}.jsonl.gz").exists() or (raw_global / f"{k}.json.gz").exists())
     expected = sum(1 for r in d["species_master"]
                    if r.get("gbif_taxon_key") and r.get("gbif_match_type") != "HIGHERRANK")
     banner = "" if harvested >= expected else (
