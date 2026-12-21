@@ -34,6 +34,17 @@ NE_URL = (
 # Comtrade uses S19 for Kosovo; Natural Earth carries it as KOS.
 ISO_ALIASES = {"S19": "KOS"}
 
+# Short labels for the commodity codes, raw material first. The code stays on the
+# link so the page can filter on it; this is what people read.
+MATERIAL_LABELS = {
+    "1211": "Plants and plant parts",
+    "1301": "Gums and resins",
+    "1302": "Saps and extracts",
+    "3301": "Essential oils",
+    "300490": "Medicaments",
+    "210690": "Food preparations",
+}
+
 
 def ring_area(ring: list[list[float]]) -> float:
     area = 0.0
@@ -161,6 +172,7 @@ def main() -> None:
                 "flow": row.flowCode,
                 "period": str(row.period),
                 "cmdCode": str(row.cmdCode),
+                "material": MATERIAL_LABELS.get(str(row.cmdCode), str(row.cmdCode)),
                 "cmdDesc": row.cmdDesc if isinstance(row.cmdDesc, str) else str(row.cmdCode),
                 "value_usd": round(value, 2),
                 "net_wgt_kg": None if pd.isna(row.netWgt) else round(float(row.netWgt), 2),
@@ -177,6 +189,10 @@ def main() -> None:
             "built": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "periods": sorted({link["period"] for link in links}),
             "hs_codes": sorted({link["cmdCode"] for link in links}),
+            "materials": [
+                {"code": code, "label": MATERIAL_LABELS.get(code, code)}
+                for code in sorted({link["cmdCode"] for link in links})
+            ],
             "n_links": len(links),
             "missing_centroids": sorted(missing),
             "note": "Imports flow partner to reporter; exports flow reporter to partner.",

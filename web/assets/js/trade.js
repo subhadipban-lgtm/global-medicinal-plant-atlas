@@ -109,7 +109,8 @@
       const t = nodesByIso.get(l.target);
       if (!s || !t) continue;
       const weight = 0.6 + 3.4 * Math.sqrt(l.value_usd / (maxLink || 1));
-      const tip = `<strong>${esc(FLOW_LABEL[l.flow] || l.flow)}</strong> `
+      const tip = `<strong>${esc(l.material || l.cmdCode)}</strong> · `
+        + `${esc(FLOW_LABEL[l.flow] || l.flow)}<br>`
         + `${esc(s.name)} &rarr; ${esc(t.name)}<br>`
         + `${usd(l.value_usd)} · ${kg(l.net_wgt_kg)}`
         + (l.uv_usd_per_kg ? ` · ${l.uv_usd_per_kg.toFixed(2)} USD/kg` : '');
@@ -144,14 +145,15 @@
     if (!tbodyEl) return;
     const top = links.slice().sort((a, b) => b.value_usd - a.value_usd).slice(0, 12);
     if (!top.length) {
-      tbodyEl.innerHTML = '<tr><td colspan="5" class="text-muted">No flows match the selected filters.</td></tr>';
+      tbodyEl.innerHTML = '<tr><td colspan="6" class="text-muted">No flows match the selected filters.</td></tr>';
       return;
     }
     tbodyEl.innerHTML = top.map((l) => {
       const s = nodesByIso.get(l.source);
       const t = nodesByIso.get(l.target);
       const uv = l.uv_usd_per_kg == null ? '–' : l.uv_usd_per_kg.toFixed(2);
-      return `<tr><td>${esc(s ? s.name : l.source)} &rarr; ${esc(t ? t.name : l.target)}</td>`
+      return `<tr><td>${esc(l.material || l.cmdCode)}</td>`
+        + `<td>${esc(s ? s.name : l.source)} &rarr; ${esc(t ? t.name : l.target)}</td>`
         + `<td>${esc(FLOW_LABEL[l.flow] || l.flow)}</td>`
         + `<td class="text-end">${usd(l.value_usd)}</td>`
         + `<td class="text-end">${kg(l.net_wgt_kg)}</td>`
@@ -159,9 +161,12 @@
     }).join('');
   }
 
-  function fillSelect(select, values) {
+  function fillSelect(select, values, materials) {
     if (!select) return;
-    select.innerHTML = values.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    const labels = new Map((materials || []).map((m) => [m.code, m.label]));
+    let html = values.map((v) => `<option value="${esc(v)}">${esc(v)}${labels.has(v) ? `: ${esc(labels.get(v))}` : ''}</option>`).join('');
+    if (materials) html = '<option value="">All materials</option>' + html;
+    select.innerHTML = html;
   }
 
   fetch('data/comtrade_network.json')
@@ -173,7 +178,7 @@
       nodesByIso = new Map(data.nodes.map((n) => [n.iso3, n]));
       allLinks = data.links || [];
 
-      fillSelect(hsEl, (data.meta && data.meta.hs_codes) || []);
+      fillSelect(hsEl, (data.meta && data.meta.hs_codes) || [], ((data.meta && data.meta.materials) || []));
       fillSelect(yearEl, (data.meta && data.meta.periods) || []);
       if (yearEl) yearEl.value = yearEl.options[yearEl.options.length - 1] ? yearEl.options[yearEl.options.length - 1].value : '';
 
@@ -188,6 +193,6 @@
     })
     .catch((err) => {
       if (statusEl) statusEl.textContent = `Trade data unavailable (${err.message}). Run scripts/fetch_comtrade_unit_values.py then scripts/build_trade_network.py.`;
-      if (tbodyEl) tbodyEl.innerHTML = '<tr><td colspan="5" class="text-muted">No data loaded.</td></tr>';
+      if (tbodyEl) tbodyEl.innerHTML = '<tr><td colspan="6" class="text-muted">No data loaded.</td></tr>';
     });
 })();

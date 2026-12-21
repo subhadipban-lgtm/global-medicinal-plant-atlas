@@ -1,7 +1,8 @@
 """UN Comtrade v1 extraction of USD/kg unit values for medicinal-plant HS codes.
 
-Pulls bilateral trade value and net weight for HS 1211, 1302, 3301, 300490,
-210690 and computes cleaned unit values. Output lands in data/raw/comtrade/.
+Pulls bilateral trade value and net weight for HS 1211, 1301, 1302, 3301,
+300490 and 210690 -- raw plant material through to downstream products --
+and computes cleaned unit values. Output lands in data/raw/comtrade/.
 
 Set COMTRADE_API_KEY to use the registered-data endpoint (100k rows/call);
 without it the public preview endpoint is used, which caps each response at
@@ -27,10 +28,13 @@ import requests
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
-CMD_CODES = ["1211", "1302", "3301", "300490", "210690"]
-# 2024 is still incomplete for Mekong reporters (Viet Nam, Lao PDR absent),
-# so keep 2023 alongside it.
-PERIODS = ["2023", "2024"]
+# Commodity codes, roughly raw material -> downstream product. The preview quota
+# costs one call per (reporter, code), so material coverage is prioritised over
+# extra years.
+CMD_CODES = ["1211", "1301", "1302", "3301", "300490", "210690"]
+# 2023 only: 2024 is still largely unreported for the Mekong reporters, and every
+# extra year costs another full pass of calls.
+PERIODS = ["2023"]
 FLOW_CODES = "M,X"  # M = Imports, X = Exports (excludes RX/RM)
 
 # UN M49 reporter codes. Mekong producers first, then major markets.

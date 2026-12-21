@@ -1927,11 +1927,11 @@ def main() -> int:
   <div class="table-responsive">
     <table class="table table-sm small" id="trade-table">
       <caption class="small text-muted">Top flows for the current filters, so the numbers stay readable without the map.</caption>
-      <thead><tr><th scope="col">Route</th><th scope="col">Flow</th>
+      <thead><tr><th scope="col">Material</th><th scope="col">Route</th><th scope="col">Flow</th>
         <th scope="col" class="text-end">Value</th>
         <th scope="col" class="text-end">Net weight</th>
         <th scope="col" class="text-end">USD/kg</th></tr></thead>
-      <tbody><tr><td colspan="5" class="text-muted">Loading…</td></tr></tbody>
+      <tbody><tr><td colspan="6" class="text-muted">Loading…</td></tr></tbody>
     </table>
   </div>
   <p class="small text-muted">Source: UN Comtrade via <code>scripts/fetch_comtrade_unit_values.py</code>,
