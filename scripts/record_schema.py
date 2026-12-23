@@ -6,7 +6,7 @@ occurrence, molecules reported, and food use. Fields use the conventions of scri
 (name, type, unit, allowed, definition), and are checked with schema.check_value, so these
 tables can join schema.TABLES, and QA gate 7, once they are populated.
 
-Status: defined, not yet populated. The record-level tables live in the private evidence
+Status: backfilled by scripts/backfill_records.py; no record is human-reviewed yet. The record-level tables live in the private evidence
 engine (mekong-evidence-engine/atlas_detail), like uses.csv and pharmacology.csv today; only
 plant_evidence_summary.csv, a per-plant count table, is meant for the public atlas.
 
@@ -40,6 +40,8 @@ THERAPEUTIC_CATEGORIES = ["gastrointestinal", "infectious", "dermatological", "r
 
 PLANT_PARTS = ["whole plant", "aerial parts", "root", "rhizome", "tuber/bulb", "bark", "stem/wood", "leaf",
                "flower", "fruit", "seed", "resin/exudate/latex", "other", "not stated"]
+_PART = "|".join(PLANT_PARTS)
+PLANT_PART_LIST = "re:((" + _PART + ")(; (" + _PART + "))*)?"
 
 LICENCES = ["CC0", "public domain", "CC BY 4.0", "CC BY-SA 3.0", "CC BY-SA 4.0", "CC BY-NC 4.0",
             "copyright: citation only", "licensed under agreement", "terms pending", "unknown"]
@@ -61,6 +63,8 @@ EVIDENCE_LEVELS = [
     "L3c clinical, non-randomised controlled trial",
     "L3d clinical, randomised controlled trial",
     "L3e clinical, systematic review or meta-analysis",
+    "L1 in vitro, type not stated",
+    "not classified",
 ]
 SUMMARY_LEVELS = ["L0", "L1", "L2", "L3", "none"]
 
@@ -71,7 +75,7 @@ ANALYTICAL_METHODS = ["HPLC-UV/DAD", "HPLC-ELSD", "HPLC-fluorescence", "LC-MS", 
 PROVENANCE = [
     ("source_id", "string", "n/a", "fk-list:references.source_id", "Identifiers of the sources of the record."),
     ("source_licence", "string", "n/a", LICENCES, "Licence the record's values are held under; decides whether a commercial build may use it."),
-    ("evidence_grade", "string", "n/a", S.GRADES, "Reliability of the source, A-D under the atlas rubric. Not the study type: see evidence_level."),
+    ("evidence_grade", "string", "n/a", S.GRADES + [""], "Reliability of the source, A-D under the atlas rubric; blank until the source is graded. Not the study type: see evidence_level."),
     ("extraction", "string", "n/a", EXTRACTION, "How the record was taken from the source."),
     ("review_status", "string", "n/a", REVIEW, "Human review the record has had. Only double-reviewed records count toward published claims."),
     ("extracted_on", "date", "n/a", "*", "Date the record was extracted."),
@@ -108,8 +112,10 @@ USE_RECORDS = [
     ("species_id", "string", "n/a", "fk:species_master.species_id", "Atlas taxon identifier."),
     ("source_type", "string", "n/a", ["ethnobotanical field survey", "folklore or oral-tradition record",
                                        "traditional-medicine system text", "pharmacopoeia monograph",
-                                       "regulatory monograph", "review"],
-     "Kind of source. Pharmacopoeia: a national or regional pharmacopoeia. Regulatory monograph: WHO, EMA HMPC and similar."),
+                                       "regulatory monograph", "review", "database compilation",
+                                       "not classified"],
+     "Kind of source. Pharmacopoeia: a national or regional pharmacopoeia. Regulatory monograph: WHO, EMA HMPC and similar. "
+     "Database compilation: a curated database such as TCMID, which compiles from pharmacopoeias and literature."),
     ("medicine_system", "string", "n/a", ["TCM", "Ayurveda", "Siddha", "Unani", "Kampo", "Korean medicine",
                                            "Tibetan medicine", "Jamu", "Thai traditional medicine",
                                            "Vietnamese traditional medicine", "Lao or Khmer traditional medicine",
@@ -120,8 +126,8 @@ USE_RECORDS = [
     ("monograph_ref", "string", "n/a", "*", "Monograph title or number within that pharmacopoeia."),
     ("indication_verbatim", "text", "n/a", "*", "Use or indication as the source states it. Short paraphrase for copyright sources."),
     ("use_category", "string", "n/a", THERAPEUTIC_CATEGORIES, "Therapeutic category assigned from the indication."),
-    ("plant_part", "string", "n/a", PLANT_PARTS, "Part used, normalised."),
-    ("plant_part_verbatim", "string", "n/a", "*", "Part used, as the source states it."),
+    ("plant_parts", "string", "n/a", PLANT_PART_LIST, "Parts used, normalised, semicolon-separated."),
+    ("plant_parts_verbatim", "string", "n/a", "*", "Parts used, as the source states them."),
     ("preparation", "string", "n/a", ["decoction", "infusion", "maceration", "tincture", "powder", "paste or poultice",
                                        "oil", "juice", "smoke or vapour", "fresh", "other", "not stated"],
      "Preparation."),
@@ -129,6 +135,29 @@ USE_RECORDS = [
     ("country_codes", "string", "n/a", ISO2_LIST, "ISO 3166-1 alpha-2 codes of the countries the use is reported from."),
     ("community", "text", "n/a", "*",
      "Community or group, only as named in the published source. Traditional knowledge is recorded as published and attributed; nothing is collected first-hand."),
+] + PROVENANCE
+
+TRADITIONAL_PROPERTIES = [
+    ("property_id", "string", "n/a", "re:tp_[a-z0-9_]+_\\d+", "Stable identifier."),
+    ("species_id", "string", "n/a", "fk:species_master.species_id", "Atlas taxon identifier."),
+    ("drug_ref", "string", "n/a", "*", "The monograph's drug: species plus part, e.g. API:API-1:1. One species can have several drugs."),
+    ("plant_parts", "string", "n/a", PLANT_PART_LIST, "Part the monograph describes."),
+    ("medicine_system", "string", "n/a", ["Ayurveda", "Siddha", "Unani", "Thai traditional medicine", "TCM", "other"],
+     "Tradition whose property system the term belongs to."),
+    ("axis", "string", "n/a", ["rasa", "guna", "virya", "vipaka", "prabhava", "karma", "rasa_other", "virya_other", "vipaka_other",
+                                "nature", "flavour", "meridian", "efficacy", "toxicity"],
+     "Property axis. rasa: taste; guna: quality; virya: potency (hot/cold); vipaka: post-digestive taste; "
+     "prabhava: specific action; karma: therapeutic action (Thai monographs carry karma only). "
+     "TCM: nature (xing, hot to cold), flavour (wei), meridian (guijing), efficacy (gongxiao), toxicity."),
+    ("position", "int", "n/a", "1..", "Order of the term within the monograph's list for that axis."),
+    ("term_id", "string", "n/a", "*", "Controlled-vocabulary identifier, e.g. rasa:katu."),
+    ("term_native", "string", "n/a", "*", "Term in the tradition's language (transliterated)."),
+    ("term_english", "string", "n/a", "*", "English rendering."),
+    ("qualifier", "string", "n/a", "*", "Qualifier on the term, e.g. ripe or unripe fruit."),
+    ("relation", "string", "n/a", "*", "For karma: the action, e.g. pacifies, increases."),
+    ("entity", "string", "n/a", "*", "For karma: what it acts on, e.g. Vata, Kapha, pain."),
+    ("pharmacopoeia", "string", "n/a", "*", "Pharmacopoeia and volume."),
+    ("monograph_ref", "string", "n/a", "*", "Monograph number and vernacular name."),
 ] + PROVENANCE
 
 # ---- layer 3: pharmacological / biological activity --------------------------------------
@@ -140,12 +169,15 @@ ACTIVITY_RECORDS = [
                                          "standardised extract or product", "whole material", "polyherbal formulation"],
      "What was tested. Polyherbal results are kept but never credited to one plant alone."),
     ("inchikey", "string", "n/a", INCHIKEY, "Compound tested, when test_material is an isolated compound."),
-    ("plant_part", "string", "n/a", PLANT_PARTS, "Part the material came from."),
+    ("plant_parts", "string", "n/a", PLANT_PART_LIST, "Part the material came from."),
     ("extract_solvent", "string", "n/a", "*", "Extraction solvent, as reported."),
     ("activity_category", "string", "n/a", THERAPEUTIC_CATEGORIES, "Therapeutic category of the activity."),
     ("activity_verbatim", "text", "n/a", "*", "Activity as reported."),
     ("assay_or_model", "text", "n/a", "*", "Assay, cell line, animal model or clinical population."),
-    ("evidence_level", "string", "n/a", EVIDENCE_LEVELS, "Study type on the ordered L1-L3 scale."),
+    ("evidence_level", "string", "n/a", EVIDENCE_LEVELS,
+     "Study type on the ordered L1-L3 scale; 'not classified' when the source record does not say what kind of study it was."),
+    ("evidence_level_basis", "string", "n/a", ["rule", "reviewer"],
+     "rule: assigned from the assay text by scripts/backfill_records.py. reviewer: set by a human reviewer."),
     ("outcome", "string", "n/a", ["active", "inactive", "mixed", "not reported"],
      "Result. Inactive results are recorded: dropping them biases every summary."),
     ("potency_type", "string", "n/a", ["IC50", "EC50", "ED50", "MIC", "LD50", "% inhibition", "other", ""], "Measure."),
@@ -191,7 +223,7 @@ COMPOUND_REPORTS = [
     ("quantity_value", "float", "see quantity_unit", "*", "Amount, when quantified."),
     ("quantity_unit", "string", "n/a", ["mg/g dry weight", "mg/g fresh weight", "% w/w", "% v/w (essential oil)",
                                          "µg/mL extract", "other", ""], "Unit of quantity_value."),
-    ("plant_part", "string", "n/a", PLANT_PARTS, "Part analysed."),
+    ("plant_parts", "string", "n/a", PLANT_PART_LIST, "Part analysed."),
     ("sample_country", "string", "n/a", ISO2_LIST, "Country the analysed material came from."),
     ("sample_origin", "string", "n/a", ["wild", "cultivated", "market", "herbarium", "not stated"], "Origin of the material."),
     ("voucher_reported", "bool", "n/a", "*", "Source cites a voucher specimen."),
@@ -203,7 +235,7 @@ COMPOUND_REPORTS = [
 FINGERPRINT_RECORDS = [
     ("fingerprint_id", "string", "n/a", "re:fp_[a-z0-9_]+_\\d+", "Stable identifier."),
     ("species_id", "string", "n/a", "fk:species_master.species_id", "Atlas taxon identifier."),
-    ("plant_part", "string", "n/a", PLANT_PARTS, "Part analysed."),
+    ("plant_parts", "string", "n/a", PLANT_PART_LIST, "Part analysed."),
     ("technique", "string", "n/a", ["IR", "NIR", "Raman", "HPTLC", "TLC", "HPLC", "LC-MS", "GC-MS", "NMR", "other"],
      "Technique producing the whole-material fingerprint."),
     ("purpose", "string", "n/a", ["identity or authentication", "quality or standardisation", "adulteration detection",
@@ -220,7 +252,7 @@ FINGERPRINT_RECORDS = [
 FOOD_USES = [
     ("food_use_id", "string", "n/a", "re:food_[a-z0-9_]+_\\d+", "Stable identifier."),
     ("species_id", "string", "n/a", "fk:species_master.species_id", "Atlas taxon identifier."),
-    ("plant_part", "string", "n/a", PLANT_PARTS, "Part eaten."),
+    ("plant_parts", "string", "n/a", PLANT_PART_LIST, "Part eaten."),
     ("food_category", "string", "n/a", ["vegetable", "fruit", "cereal or pseudocereal", "pulse", "nut or seed",
                                          "spice or condiment", "culinary herb", "beverage, tea or infusion", "oil",
                                          "sweetener", "additive or colourant", "dietary supplement", "famine food", "other"],
@@ -264,6 +296,7 @@ RECORD_TABLES = {
     "taxon_identity.csv": (1, "private", TAXON_IDENTITY),
     "taxon_distribution.csv": (1, "private", TAXON_DISTRIBUTION),
     "use_records.csv": (2, "private", USE_RECORDS),
+    "traditional_properties.csv": (2, "private", TRADITIONAL_PROPERTIES),
     "activity_records.csv": (3, "private", ACTIVITY_RECORDS),
     "occurrence_source.csv": (4, "public", OCCURRENCE_SOURCE),
     "compound_reports.csv": (5, "private", COMPOUND_REPORTS),
@@ -308,7 +341,7 @@ def validate(tables: dict[str, list[dict]]) -> list[str]:
 
 def render() -> str:
     out = ["# Six-layer plant record schema", "",
-           "Generated by `scripts/record_schema.py`; do not edit by hand. Status: **defined, not yet populated**.", "",
+           "Generated by `scripts/record_schema.py`; do not edit by hand. Status: **backfilled for the curated taxa; nothing human-reviewed yet** (`scripts/backfill_records.py`).", "",
            "Every atlas plant links six layers: identity, ethnopharmacological use, pharmacological / biological "
            "activity, occurrence, molecules reported, and food use. Record-level tables are private (held in the "
            "evidence engine, like `uses.csv` and `pharmacology.csv`); the public atlas publishes "
@@ -325,7 +358,8 @@ def render() -> str:
            "- **Traditional knowledge is recorded as published, with attribution.** Nothing is collected first-hand.", "",
            "## Evidence levels", "", "| Value | Counts toward |", "|---|---|"]
     for lvl in EVIDENCE_LEVELS:
-        out.append(f"| {lvl} | {'not counted (open decision)' if lvl == 'in silico' else lvl.split()[0][:2]} |")
+        counts = {"in silico": "not counted (open decision)", "not classified": "not counted"}.get(lvl, lvl.split()[0][:2])
+        out.append(f"| {lvl} | {counts} |")
     out.append("")
     for name, (layer, access, fields) in RECORD_TABLES.items():
         out += [f"## {name}", "", f"Layer: {LAYER_NAMES[layer]}. Access: {access}.", "",

@@ -26,6 +26,18 @@ DETAIL_FILES = (
     "phytomedicine_compounds.csv", "phytomedicine_profiles.csv", "phytomedicine_abs_countries.csv",
     "evidence_grade_provenance.csv", "evidence_source_assessment.csv",
     "bioeconomy_profiles.csv", "conflicts.csv", "review",
+    # six-layer record tables (scripts/record_schema.py), written by scripts/backfill_records.py
+    "taxon_identity.csv",
+    "taxon_distribution.csv",
+    "use_records.csv",
+    "traditional_properties.csv",
+    "activity_records.csv",
+    "occurrence_source.csv",
+    "compound_reports.csv",
+    "fingerprint_records.csv",
+    "food_uses.csv",
+    "plant_evidence_summary.csv",
+    "pharmacopoeia_candidates.csv",
 )
 ENGINE = Path(os.environ.get("ENGINE_DIR", L.ROOT.parent / "mekong-evidence-engine")).resolve()
 DETAIL = ENGINE / "atlas_detail" / "processed"

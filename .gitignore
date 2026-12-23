@@ -34,6 +34,17 @@ data/processed/bioeconomy_profiles.csv
 data/processed/conflicts.csv
 data/processed/review
 data/processed/publications_release.csv
+data/processed/taxon_identity.csv
+data/processed/taxon_distribution.csv
+data/processed/use_records.csv
+data/processed/traditional_properties.csv
+data/processed/activity_records.csv
+data/processed/occurrence_source.csv
+data/processed/compound_reports.csv
+data/processed/fingerprint_records.csv
+data/processed/food_uses.csv
+data/processed/plant_evidence_summary.csv
+data/processed/pharmacopoeia_candidates.csv
 
 # Hand-extracted record-level sources live in the private evidence pipeline
 # (atlas_detail/sources/, read by scripts/merge_manual_uses.py). Only the aggregate

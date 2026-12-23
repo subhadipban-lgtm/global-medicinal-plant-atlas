@@ -35,20 +35,20 @@ class RecordSchema(unittest.TestCase):
 
     def test_valid_activity_record(self):
         r = row(R.ACTIVITY_RECORDS, activity_id="act_eclipta_prostrata_1", species_id="sp_eclipta_prostrata",
-                test_material="crude extract", plant_part="aerial parts", activity_category="metabolic",
+                test_material="crude extract", plant_parts="aerial parts", evidence_level_basis="rule", activity_category="metabolic",
                 evidence_level="L2 in vivo, animal", outcome="active", potency_type="", n_subjects="24")
         self.assertEqual(check("activity_records.csv", r), [])
 
     def test_bad_evidence_level_rejected(self):
         r = row(R.ACTIVITY_RECORDS, activity_id="act_eclipta_prostrata_1", species_id="sp_eclipta_prostrata",
-                test_material="crude extract", plant_part="leaf", activity_category="metabolic",
+                test_material="crude extract", plant_parts="leaf", activity_category="metabolic",
                 evidence_level="in vivo", outcome="active")
         self.assertTrue(any("evidence_level" in p for p in check("activity_records.csv", r)))
 
     def test_compound_report_methods_and_inchikey(self):
         ok = row(R.COMPOUND_REPORTS, report_id="cmp_eclipta_prostrata_1", species_id="sp_eclipta_prostrata",
                  inchikey="XEHFSYYAGCUKEN-UHFFFAOYSA-N", claim_type="analytical report",
-                 analytical_methods="LC-MS/MS; NMR 2D", identification_level="1", plant_part="leaf",
+                 analytical_methods="LC-MS/MS; NMR 2D", identification_level="1", plant_parts="leaf",
                  sample_country="TH", sample_origin="wild", database="")
         self.assertEqual(check("compound_reports.csv", ok), [])
         bad = dict(ok, analytical_methods="LCMS", inchikey="not-a-key")
@@ -57,7 +57,7 @@ class RecordSchema(unittest.TestCase):
         self.assertTrue(any("inchikey" in p for p in problems))
 
     def test_unknown_species_rejected(self):
-        r = row(R.FOOD_USES, food_use_id="food_x_1", species_id="sp_not_in_atlas", plant_part="leaf",
+        r = row(R.FOOD_USES, food_use_id="food_x_1", species_id="sp_not_in_atlas", plant_parts="leaf",
                 food_category="vegetable", regulatory_status="unknown")
         self.assertTrue(any("species_id" in p for p in check("food_uses.csv", r)))
 
