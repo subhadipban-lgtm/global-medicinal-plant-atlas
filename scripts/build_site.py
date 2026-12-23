@@ -384,6 +384,26 @@ def load_evidence() -> dict:
     return out
 
 
+ADDED_SOURCES = {"SRC-011": "the Thorel survey", "SRC-021": "the Ayurvedic Pharmacopoeia of India",
+                 "SRC-022": "the Thai Herbal Pharmacopoeia", "SRC-023": "TCMID v2"}
+
+
+def joined(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def species_composition(sm) -> dict:
+    """Taxa added outside the workbook, by the source that brought them in (first match wins)."""
+    added = {}
+    for r in sm:
+        ids = (r.get("source_ids") or "").replace(" ", "").split(";")
+        for src in ("SRC-021", "SRC-022", "SRC-023", "SRC-011"):
+            if src in ids:
+                added[src] = added.get(src, 0) + 1
+                break
+    return {"total": len(sm), "added": sum(added.values()), "by_source": added}
+
+
 def load() -> dict:
     d = {t: L.read_csv(L.PROCESSED / f"{t}.csv") for t in
          ("species_master", "uses", "pharmacology", "conservation_trade", "references")}
@@ -497,6 +517,9 @@ def home(d: dict) -> str:
     outside_n = geo["outside_basin"]["records"]
     countries = "".join(f'<option value="{c}">{e(COUNTRY_NAMES[c])}</option>'
                         for c in sorted(COUNTRY_NAMES, key=lambda c: COUNTRY_NAMES[c]))
+    n_ungraded = len(sp) - sum(grades.get(g, 0) for g in ("A", "B", "C", "D"))
+    ungraded_note = (f"The other {n(n_ungraded)} taxa were added from sources outside the workbook and have not been graded yet."
+                     if n_ungraded > 0 else "")
     grade_line = " ".join(f'{badge_grade(g)} <span class="text-light">{n(grades.get(g, 0))}</span>' for g in ("A", "B", "C", "D"))
     return page("Global Medicinal Plant Atlas", f'''
 <header class="hero">
@@ -505,7 +528,7 @@ def home(d: dict) -> str:
       <div class="col-lg-7">
         <h1 class="display-6">Global Medicinal Plant Atlas</h1>
         <p class="lead mt-3">Where medicinal plants of the Mekong basin occur, how they are used, what is known about their chemistry,
-        and how strong the evidence behind each statement is — for Cambodia, China (Yunnan), Laos, Myanmar, Thailand and Vietnam.</p>
+        and how strong the evidence behind each statement is — for Cambodia, China (Yunnan and Guangxi), Laos, Myanmar, Thailand and Vietnam.</p>
         <p class="small">A curated inventory of {n(len(sp))} taxa from selected sources, not a complete census of Mekong medicinal flora.
         <a class="text-light" href="sustainability.html#coverage-scope">Why macroecology reports larger counts</a>.</p>
         <div class="mt-4 d-flex flex-wrap gap-3">
@@ -527,6 +550,7 @@ def home(d: dict) -> str:
         <p class="small mt-1 mb-0 grade-note">Grades describe source provenance, not claim support. A taxon takes a grade only with two distinct
           resolved sources of the same type, so B and C read 0: no book citation has resolved yet (B), and the {n(rows_by_grade["C"])} C-graded
           records cite sources that could not be confirmed. {n(d_single)} of the {n(grades.get("D", 0))} D taxa have one verified source.
+          {ungraded_note}
           <a class="text-light" href="methods.html">Grading rubric</a></p>
         <div class="atlas-status-strip mt-3" role="list" aria-label="Atlas layer summaries">
           <a role="listitem" class="status-pill" href="phytomedicine.html#literature"><strong>Literature retrieval (pilot):</strong>
@@ -733,6 +757,14 @@ def scatter_caption(slopes: list[dict]) -> str:
 
 
 def macroecology(d: dict) -> str:
+    comp = species_composition(d["species_master"])
+    if comp["added"]:
+        expansion_status = (f"Status: no taxa added from the regional totals, which name no species. "
+                            f"{n(comp['added'])} taxa have since been added from species-level medicinal sources "
+                            f"({joined([ADDED_SOURCES[k] for k in sorted(comp['by_source'])])}), each with its source "
+                            "citation and GBIF accepted name; their basin presence has not been reviewed.")
+    else:
+        expansion_status = "Status: awaiting a species-level medicinal list; no taxa added from regional totals."
     m = d["macro"]
     resid = m["residual"]
     val = m["validation"]
@@ -869,7 +901,7 @@ def macroecology(d: dict) -> str:
     <a href="https://zenodo.org/records/14765689">Zenodo</a>. Neither inspected deposit supplies the medicinal-species membership list needed for an atlas expansion.</p>
     <p>The study used MPNS v12. <a href="https://www.kew.org/science/our-science/science-services/medicinal-plant-names-services">Kew offers tailored MPNS data subsets</a>;
     its current portal describes v15. A new version must be labelled separately from the study reproduction.</p>
-    <p><strong>Status: awaiting a species-level medicinal list; no taxa added from regional totals.</strong>
+    <p><strong>{expansion_status}</strong>
     Candidates will need accepted-name reconciliation, a medicinal-source citation, and basin-presence review before inclusion.
     A regional native-range record alone is insufficient to confirm watershed presence.</p>
     <a href="{REPO}/blob/main/docs/coverage_expansion.md">Source audit and inclusion workflow</a>
@@ -1162,7 +1194,7 @@ def methods(d: dict) -> str:
 
     refs = "".join(
         f'<tr><td><code>{e(r["source_id"])}</code></td><td>{e(r["full_citation"])}</td><td>{e(r["license"])}</td>'
-        f'<td>{status(r["notes"])}</td></tr>' for r in d["references"])
+        f'<td>{status(r["notes"])}</td></tr>' for r in sorted(d["references"], key=lambda r: r["source_id"]))
     # Per-taxon source counts from the provenance export, for the transparency
     # paragraph and the median-source column of the rubric table.
     prov_path = L.PROCESSED / "evidence_grade_provenance.csv"
@@ -1197,7 +1229,6 @@ def methods(d: dict) -> str:
     ne_river = layers.get("mekong_river_naturalearth.geojson", {})
     return page("Methods — Global Medicinal Plant Atlas", f'''
 <main class="container-fluid px-3 px-lg-4 py-3">
-<p class="small">The two available value-chain studies do not cover any of the 333 atlas taxa; the null result is a coverage limitation, not a finding about the taxa.</p>
   <h1 class="h4">Methods</h1><p class="small">Passing QA means the build is traceable, schema-compliant, and behaves as expected. It does not mean individual scientific claims have been verified.</p>
   <p class="lead small text-muted">How the atlas is built, graded and checked. Every step is a script in <code>scripts/</code>; running <code>build.sh</code> regenerates the whole site from the raw inputs.</p>
 
@@ -1280,7 +1311,7 @@ def methods(d: dict) -> str:
   trade exposure, documented moderate-or-high livelihood dependence, and an applicable certification standard — are in place.</p>
   <p class="small">Scope was narrowed to the two value-chain studies retrieved for this release: the Cao Bang Geopark jiaogulan study
   (PLOS ONE, doi:10.1371/journal.pone.0324746) and the Naban River Watershed study (Ethnobotany Research and Applications,
-  doi:10.32859/ERA.19.21.1-12). <strong>Neither study covers any of the 333 atlas taxa</strong> (they cover <i>Gynostemma pentaphyllum</i>,
+  doi:10.32859/ERA.19.21.1-12). <strong>Neither study covers any of the 333 curated-core taxa</strong> (they cover <i>Gynostemma pentaphyllum</i>,
   <i>Asparagus filicinus</i>, <i>A. subscandens</i>, <i>Paris polyphylla</i>, <i>Stemona tuberosa</i> and <i>Tacca chantrieri</i>), so every
   coded field is <code>unknown</code> in this release. <code>unknown</code> is the documented result, not a gap to be filled: no
   pharmacology-corpus inference was made, no market price was imputed, and no per-species bioprospecting value is claimed (the published
@@ -1463,7 +1494,6 @@ def data(d: dict) -> str:
 
     return page("Data — Global Medicinal Plant Atlas", f'''
 <main class="container-fluid px-3 px-lg-4 py-4">
-<p class="small">The two available value-chain studies do not cover any of the 333 atlas taxa; the null result is a coverage limitation, not a finding about the taxa.</p>
   <h1 class="h4">Data catalog</h1><p class="small">Passing QA means the build is traceable, schema-compliant, and behaves as expected. It does not mean individual scientific claims have been verified.</p>
 
   <h2 class="h5 section-title">1 · Overview</h2>
@@ -1528,8 +1558,8 @@ def data(d: dict) -> str:
     <li>Bioeconomy sources, retrieval dates and licences: <a href="{REPO}/blob/main/docs/bioeconomy_sources.csv" target="_blank" rel="noopener">docs/bioeconomy_sources.csv</a></li>
     <li>Zenodo deposit order and metadata: <a href="{REPO}/blob/main/docs/zenodo_deposit_plan.md" target="_blank" rel="noopener">docs/zenodo_deposit_plan.md</a></li>
   </ul>
-  <p class="small">The site is reproducible from the archived data with the pinned interpreter
-  (Python 3.14.7; see the Methods page) and one command: <code>./build.sh --site-only</code>.
+  <p class="small">The site is reproducible from the archived data with the Python version listed on the Methods page
+  and one command: <code>./build.sh --site-only</code>.
   Raw caches (GBIF, World Flora Online, WCVP, Natural Earth, Shrestha et al. 2025, Zenodo 7803254)
   are listed in <code>docs/</code> with their source DOIs; raw inputs are not redistributed where their
   licence does not permit it.</p>
@@ -1568,7 +1598,6 @@ def about(d: dict) -> str:
     <li>Subhadip Banerjee — Medicinal Plant Innovation Centre, Mae Fah Luang University, Chiang Rai, Thailand 57100</li>
     <li>Rawiwan Charoensub — Medicinal Plant Innovation Centre, Mae Fah Luang University, Chiang Rai, Thailand 57100</li>
   </ul>
-  <p class="small">Affiliation of both authors: Medicinal Plant Innovation Centre, Mae Fah Luang University, Chiang Rai, Thailand 57100.</p>
   <h2 class="h5 section-title">Funding</h2>
   <p class="small"><em>To be completed by the authors.</em></p>
   <h2 class="h5 section-title">Contact</h2>
@@ -1576,7 +1605,7 @@ def about(d: dict) -> str:
   {phytomedicine_page.industry_note("about")}
   <h2 class="h5 section-title">Scope</h2>
   <p class="small">The atlas covers medicinal vascular plants recorded in the Mekong basin or reported for it from Cambodia, China (Yunnan and Guangxi), Laos, Myanmar, Thailand and Vietnam.
-  One entry is an alga and is flagged as such. Occurrence records are not evidence of medicinal use.</p>
+  Taxa added from pharmacopoeias and TCM databases may occur elsewhere; a few medicinal algae are included and named as such. Occurrence records are not evidence of medicinal use.</p>
 </main>
 ''', "about", "About the Global Medicinal Plant Atlas", "none.js", need=())
 
@@ -1787,8 +1816,17 @@ def global_scope(d: dict) -> str:
                     if (raw_global / f"{k}.jsonl.gz").exists() or (raw_global / f"{k}.json.gz").exists())
     expected = sum(1 for r in d["species_master"]
                    if r.get("gbif_taxon_key") and r.get("gbif_match_type") != "HIGHERRANK")
+    comp = species_composition(d["species_master"])
+    if comp["added"]:
+        parts = joined([f"{n(v)} from {ADDED_SOURCES[k]}" for k, v in sorted(comp["by_source"].items())])
+        species_list_note = (f"The species list holds {n(comp['total'])} taxa: the curated Mekong inventory plus {parts}. "
+                             "Added taxa carry name, family, GBIF key and source until their occurrence, conservation and "
+                             "chemistry harvests run; a taxon counts above only once its worldwide harvest is complete.")
+    else:
+        species_list_note = (f"The species list itself is still the Mekong inventory of {n(comp['total'])} taxa; "
+                             "extending the list is a curation decision, not a harvest.")
     banner = "" if harvested >= expected else (
-        f'<div class="alert alert-warning small">Harvest in progress: {harvested} of {expected} taxa '
+        f'<div class="alert alert-warning small">Harvest in progress: {n(harvested)} of {n(expected)} taxa '
         'collected worldwide. The numbers below are partial and grow until the harvest finishes.</div>')
 
     country_html = "".join(
@@ -1809,7 +1847,7 @@ def global_scope(d: dict) -> str:
     body = f'''
 <main class="container py-4">
 <h1 class="h3">Worldwide reach of the atlas taxa</h1>
-<p class="lead">Every atlas taxon is harvested worldwide, not just inside the Mekong basin.
+<p class="lead">Atlas taxa are harvested worldwide, not just inside the Mekong basin.
 The same records that the basin analyses use are now also aggregated at global scale.</p>
 {banner}
 <div class="row g-3 my-3">{stats}</div>
@@ -1835,8 +1873,7 @@ The same records that the basin analyses use are now also aggregated at global s
 <li>Basin-clipped analyses (SDM suitability, harvest pressure, hydrological fragmentation,
 bioeconomy priorities): still Mekong-only. They depend on a 5 km equal-area basin grid and on
 basin-masked climate layers.</li>
-<li>The species list itself is still the Mekong inventory of {n(len(d["species_master"]))} taxa;
-extending the list is a curation decision, not a harvest.</li>
+<li>{species_list_note}</li>
 </ul>
 </main>'''
     return page("Worldwide reach Global Medicinal Plant Atlas", body, "global",

@@ -264,7 +264,8 @@ def render(d: dict, page) -> str:
 <main class="container-fluid px-3 px-lg-4 py-3">
   <h1 class="h4 mb-1">Discovery <span class="text-muted fw-normal">— lead potential, development security and sustainability</span></h1>
   <div class="alert alert-warning small" role="note"><strong>Screening layer, not therapeutic claims.</strong>
-  Every number here is a database retrieval for the {n(s["taxa_screened"])} species-level atlas taxa. Nothing on this page states that a plant
+  Every number here is a database retrieval for the {n(s["taxa_screened"])} species-level taxa of the curated core
+  (the taxa with full workbook profiles). Nothing on this page states that a plant
   or compound is effective or safe. “Not found” means not found in that source, not absent in nature. The 50-paper evidence audit has not passed.</div>
 
   {industry_note("phytomedicine")}
@@ -366,8 +367,10 @@ def render(d: dict, page) -> str:
     <p class="small">Rules and field definitions: <a href="{REPO}/blob/main/docs/phytomedicine_methods.md" target="_blank" rel="noopener">docs/phytomedicine_methods.md</a>.
     The underlying record-level tables (phytomedicine profiles, taxon–compound links, ABS country records) are held in the restricted
     Mekong Evidence Pipeline; only the headline figures above are published.</p>
-    <p class="small text-muted">Planned additions: TCM databases (HERB 2.0, SymMap, ETCM) once their licences are checked; CITES Trade Database volumes;
-    UN Comtrade HS 1211 trade; WHO and national pharmacopoeia monographs; DNA barcode availability (BOLD); patent landscape (SureChEMBL, Lens.org).</p>
+    <p class="small text-muted">Added at record level in the restricted evidence pipeline, not yet in the figures above: Ayurvedic Pharmacopoeia of India
+    and Thai Herbal Pharmacopoeia monograph uses and properties, and TCMID v2 indications and TCM properties.
+    Planned additions: further TCM databases (HERB 2.0, SymMap, ETCM) once their licences are checked; CITES Trade Database volumes;
+    UN Comtrade HS 1211 trade; WHO monographs; DNA barcode availability (BOLD); patent landscape (SureChEMBL, Lens.org).</p>
     </details>
   </section>
 </main>
