@@ -45,6 +45,7 @@ if [[ $SITE_ONLY -eq 0 ]]; then
   fi
   run "$PYTHON" scripts/build_tables.py
   run "$PYTHON" scripts/merge_manual_uses.py
+  run "$PYTHON" scripts/add_source_taxa.py
   run "$PYTHON" scripts/build_dictionary.py
   run "$PYTHON" scripts/grade_evidence.py
   run "$PYTHON" scripts/build_evidence_manifest.py

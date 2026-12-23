@@ -11,15 +11,15 @@
 | 11. Download page retired: stub in place, no nav entry, no links to it | **PASS** | redirect stub present; nav entry absent; 0 in-site download links or download.html references left |
 | 12. 'pending' appears only in the DOI-pending context on the Data tab | **PASS** | 0 'pending' strings outside the Data tab |
 | 13. Every internal page link has a built target | **PASS** | 0 internal page links without a built target |
-| 14. Manuscript figures traceable to the CSV | **PASS** | 20 pilot taxa, 539 taxa, 2,317 publications, 119 compounds, 2 CITES pilot taxa; every manuscript figure is traceable to the committed CSVs. |
+| 14. Manuscript figures traceable to the CSV | **PASS** | 20 pilot taxa, 2668 taxa, 2,317 publications, 119 compounds, 2 CITES pilot taxa; every manuscript figure is traceable to the committed CSVs. |
 | 2. No grade D record on the map | **PASS** | Evidence grades on the map: {'C': 49066}. Grades among published records: {'C': 153798} (the archive carries no grade column, being a Darwin Core file; it holds exactly the published records). 2 harvested records were graded D and excluded before mapping or archiving. |
 | 3. Cluster popup reports species composition | **PASS** | 5 clusters tested at zooms 4, 5, 6, 7, 8; in each, the species list and record counts a popup shows match an independent tally of the underlying records |
 | 4. Clustering off at zoom 12; co-located points spiderfy | **PASS** | disableClusteringAtZoom = 12; at zoom 11 there are 82 clusters and 9 of them satisfy the spiderfy condition (spiderfyOnMaxZoom = true); at zoom 12 clustering is off, with 2925 individual markers and 0 clusters drawn |
 | 5. River above basemap, below records | **PASS** | computed z-index: tiles 200 < basin 350 < river 360 < records 600 < tooltips 650 (river above the basemap and below the records). Pane order in map.js: basin 350 < river 360 < records 400 (Leaflet overlay pane), fixed with custom panes so that load order cannot change it |
 | 6. Fast, responsive with all taxa | **PASS** | explore page interactive 424 ms after navigation (budget 5000 ms) with 16,143 in-basin points loaded Initial explore payload: 4.5 MB raw, 0.5 MB gzipped. |
-| 7. Data dictionary complete and obeyed | **PASS** | 14 tables and 282 fields defined with type, unit and allowed values; 201,798 rows validated against the schema, 0 violations. |
+| 7. Data dictionary complete and obeyed | **PASS** | 14 tables and 282 fields defined with type, unit and allowed values; 206,059 rows validated against the schema, 0 violations. |
 | 8. Conflict report produced | **PASS** | 1,024 conflicts and discrepancies of 5 kinds recorded in docs/CONFLICT_REPORT.md |
-| 9. Bioeconomy profiles complete; prices fully qualified; tiers match the rule | **PASS** | 539 profiles; every field present or 'unknown'; 0 prices without currency/unit, date and source_id; 0 tiers that disagree with the documented rule; pilot coverage complete. |
+| 9. Bioeconomy profiles complete; prices fully qualified; tiers match the rule | **PASS** | 2668 profiles; every field present or 'unknown'; 0 prices without currency/unit, date and source_id; 0 tiers that disagree with the documented rule; pilot coverage complete. |
 
 ## Basin boundary validation
 
