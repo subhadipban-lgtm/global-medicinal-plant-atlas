@@ -27,6 +27,9 @@ Tile: CARTO raster basemap (basemaps.cartocdn.com) with the project API key; the
 - Filter panel: country · family · tier · use category · activity class · CITES/IUCN · has coordinates.
 - Export: filtered CSV + GeoJSON of the current view.
 
+## Record model
+Each plant links six layers: identity, ethnopharmacological use (folklore, pharmacopoeia, traditional medicine), pharmacological or biological activity with an evidence level (in vitro, in vivo, clinical), occurrence, molecules reported with the analytical method (HPLC, TLC, LC-MS, NMR, IR, NIR, metabolomics), and food use. The fields and controlled vocabularies are defined in [`RECORD_SCHEMA.md`](RECORD_SCHEMA.md), generated from `scripts/record_schema.py`. Evidence level (study type) and evidence grade (source reliability) are separate fields. The drawer and filters gain evidence level, medicine system, compound identification method and food use once those tables are populated.
+
 ## Non-goals
 - No species distribution modelling (MaxEnt etc.) — needs a DOI-citable full GBIF download; the sampled point set was discarded.
 - No inference of use from phylogeny.

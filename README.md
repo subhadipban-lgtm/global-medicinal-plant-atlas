@@ -84,6 +84,7 @@ pointing at it): `scripts/link_detail.py` links its record-level tables into `da
 | `build_dwc.py` | Generalise sensitive coordinates, test each point against the basin, write the Darwin Core Archive |
 | `build_geo.py` | Build the map layers (in-basin records in full; outside-basin records generalised) |
 | `build_dictionary.py` | Render the data dictionary from the schema and validate the data against it |
+| `record_schema.py` | Define the six-layer plant record (use, activity with evidence level, occurrence, molecules, food) and render `docs/RECORD_SCHEMA.md`; defined, not yet populated |
 | `build_site.py` | Generate the pages and the map data |
 | `qa_checks.py` | Run the publication gates and write the QA and conflict reports |
 | `browser_checks.js` | Test the map in a real browser over the Chrome DevTools Protocol |
