@@ -1,51 +1,52 @@
 {
   "cell_size_degrees": 0.5,
-  "n_records_global": 79558,
-  "n_species_with_records": 46,
-  "n_in_basin": 1198,
-  "n_outside_basin": 78360,
-  "n_countries": 175,
-  "n_cells": 5773,
+  "n_records_global": 86572604,
+  "n_species_with_records": 2422,
+  "n_in_basin": 54307,
+  "n_outside_basin": 86518297,
+  "n_countries": 249,
+  "n_cells": 50123,
   "top_countries": [
     {
-      "countryCode": "TW",
-      "n_records": 10751
+      "countryCode": "GB",
+      "n_records": 17566189
     },
     {
-      "countryCode": "IN",
-      "n_records": 10093
+      "countryCode": "FR",
+      "n_records": 14649822
     },
     {
-      "countryCode": "AU",
-      "n_records": 9844
+      "countryCode": "NL",
+      "n_records": 7224148
     },
     {
-      "countryCode": "CN",
-      "n_records": 7830
+      "countryCode": "DE",
+      "n_records": 5795752
     },
     {
-      "countryCode": "ID",
-      "n_records": 3946
-    },
-    {
-      "countryCode": "KR",
-      "n_records": 3407
+      "countryCode": "SE",
+      "n_records": 5593719
     },
     {
       "countryCode": "US",
-      "n_records": 2606
+      "n_records": 4688475
     },
     {
-      "countryCode": "BR",
-      "n_records": 2496
+      "countryCode": "BE",
+      "n_records": 2996277
     },
     {
-      "countryCode": "JP",
-      "n_records": 2074
+      "countryCode": "DK",
+      "n_records": 2923481
     },
     {
-      "countryCode": "TH",
-      "n_records": 1797
+      "countryCode": "CH",
+      "n_records": 2673100
+    },
+    {
+      "countryCode": "ES",
+      "n_records": 2054962
     }
-  ]
+  ],
+  "n_duplicates_dropped": 0
 }
