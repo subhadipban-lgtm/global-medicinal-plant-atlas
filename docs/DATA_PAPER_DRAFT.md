@@ -42,8 +42,15 @@ alga flagged as such.
 ### 2.2 Data sources and acquisition
 - Species spine + evidence records: project workbook (per-row citations);
   re-graded by the atlas grading pipeline.
-- Occurrences: GBIF occurrence API (open-licensed, DOI-citable download to
-  replace the API snapshot at release).
+- Occurrences: GBIF Occurrence Download https://doi.org/10.15468/dl.km2fpq
+  (GBIF.org (27 December 2026)), a SIMPLE_CSV archive of 87,247,383 records covering
+  the 2,458 atlas taxa with a GBIF key; GBIF citation:
+  "GBIF.org (27 December 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.km2fpq".
+  The download predicates HAS_COORDINATE=true and HAS_GEOSPATIAL_ISSUE=false, so
+  n_no_coordinates is 0 in the derived tables. Of the archive, 674,779 records matched
+  no atlas taxon and were skipped; 86,572,604 were written and 0 duplicates dropped.
+  36 of the 2,458 keyed taxa have no records. Records are dominated by European countries
+  (top 5: GB, FR, NL, DE, SE), a GBIF sampling bias.
 - Taxonomy: GBIF backbone + World Flora Online; **WCVP** (sftp.kew.org,
   retrieved 2026-11-25) for the macroecological backbone — 332/333 atlas
   taxa match (295 exact accepted, 37 via synonym, 1 spelling variant; 1

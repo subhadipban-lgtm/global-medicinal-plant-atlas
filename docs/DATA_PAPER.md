@@ -79,7 +79,9 @@ Occurrence records: CC-BY-NC-4.0 as a compilation; each record keeps its own lic
 
 ## References
 
-GBIF.org (2026) occurrence search API and GBIF Backbone Taxonomy; World Flora Online backbone (Kindt 2020, `WorldFlora`, doi:10.1002/aps3.11388); Tiwari et al., doi:10.5281/zenodo.7622998; Dang et al. (2022) *Science of the Total Environment* 831:154833. The 19 primary sources of the ethnobotanical and pharmacological records are listed in `data/processed/references.csv` and on the Methods page.
+GBIF.org (2026) occurrence search API (six-country tables) and GBIF Occurrence Download
+https://doi.org/10.15468/dl.km2fpq (worldwide tables, GBIF.org (27 December 2026));
+GBIF Backbone Taxonomy; World Flora Online backbone (Kindt 2020, `WorldFlora`, doi:10.1002/aps3.11388); Tiwari et al., doi:10.5281/zenodo.7622998; Dang et al. (2022) *Science of the Total Environment* 831:154833. The 19 primary sources of the ethnobotanical and pharmacological records are listed in `data/processed/references.csv` and on the Methods page.
 
 ## Figures
 

@@ -101,13 +101,16 @@ def stream(archive: Path, resolve_dataset_names: bool):
             # so quote characters are literal data: QUOTE_NONE keeps them intact.
             reader = csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8", newline=""),
                                     delimiter="\t", quoting=csv.QUOTE_NONE)
+            total = matched = 0
             for rec in reader:
+                total += 1
                 sp = (by_key.get(rec.get("speciesKey") or "")
                       or by_key.get(rec.get("taxonKey") or "")
                       or by_genus.get((rec.get("genus") or "").strip().lower()))
                 if sp is None:
                     unmatched += 1
                     continue
+                matched += 1
                 code = rec.get("countryCode") or ""
                 yield sp["gbif_taxon_key"], sp, {
                     "occurrenceID": rec.get("occurrenceID") or "",
@@ -125,8 +128,10 @@ def stream(archive: Path, resolve_dataset_names: bool):
                     "datasetName": (dataset_title(rec["datasetKey"], ds_cache)
                                     if resolve_dataset_names and rec.get("datasetKey") else ""),
                 }
-    if unmatched:
-        print(f"  note: {unmatched} records matched no atlas taxon and were skipped", flush=True)
+            print(f"  archive rows read: {total}; matched: {matched}; unmatched/no atlas taxon: {unmatched}",
+                  flush=True)
+            if unmatched:
+                print(f"  note: {unmatched} records matched no atlas taxon and were skipped", flush=True)
 
 
 def main() -> int:

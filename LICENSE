@@ -11,6 +11,12 @@ because they include records published under that licence. Each record keeps the
 published with (CC0, CC-BY-4.0 or CC-BY-NC-4.0), given in its `license` field, and that licence
 prevails for that record. The records come from GBIF; each remains available from its publisher.
 
+The worldwide occurrence tables derived from GBIF download doi:10.15468/dl.km2fpq
+(global_summary_by_species.csv, global_grid_summary.csv, global_country_summary.csv,
+global_analysis_summary.json, occurrences_global.geojson) are released under CC-BY-NC-4.0,
+because the GBIF download they are built from is CC-BY-NC-4.0 (GBIF.org (2026),
+doi:10.15468/dl.km2fpq).
+
 Geospatial layers
 -----------------
 Mekong basin boundary: CC-BY-4.0, Tiwari et al., doi:10.5281/zenodo.7622998, derived from

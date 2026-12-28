@@ -112,8 +112,9 @@ def run(records) -> int:
     exists once.
     """
     basin = basin_geometry()
-    seen: set[str] = set()
+    seen: set[int | str] = set()
     n_total = n_in = n_out = 0
+    n_duplicates = 0
     by_sp: dict[str, dict] = {}
     cells: dict[tuple[int, int], dict] = {}
     by_country: dict[str, dict] = {}
@@ -128,11 +129,17 @@ def run(records) -> int:
         for batch in batched(records):
             keep = []
             for key, sp, rec in batch:
-                oid = str(rec.get("occurrenceID") or rec.get("key") or "")
-                if oid:
-                    if oid in seen:
-                        continue
-                    seen.add(oid)
+                oid_raw = rec.get("occurrenceID") or ""
+                key_raw = str(rec.get("key") or "")
+                oid = str(oid_raw)
+                if key_raw:
+                    dedupe_key: int | str = int(key_raw) if key_raw.isdigit() else key_raw
+                else:
+                    dedupe_key = oid
+                if dedupe_key in seen:
+                    n_duplicates += 1
+                    continue
+                seen.add(dedupe_key)
                 keep.append((oid, key, sp, rec))
             coords = [(i, float(r.get("decimalLongitude")), float(r.get("decimalLatitude")))
                       for i, (_, _, _, r) in enumerate(keep)
@@ -256,9 +263,11 @@ def run(records) -> int:
         "n_countries": len(country_rows),
         "n_cells": len(grid_rows),
         "top_countries": [{"countryCode": r["countryCode"], "n_records": r["n_records"]} for r in country_rows[:10]],
+        "n_duplicates_dropped": n_duplicates,
     }
     L.write_json(L.PROCESSED / "global_analysis_summary.json", summary)
     print(json.dumps(summary, indent=1)[:800])
+    print(f"  duplicates dropped: {n_duplicates}", flush=True)
     return 0
 
 
