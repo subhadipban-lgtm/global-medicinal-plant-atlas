@@ -5,5 +5,7 @@
   "dataset_doi": "10.5281/zenodo.24525569",
   "concept_doi": "10.5281/zenodo.24525568",
   "zenodo_record": "https://zenodo.org/records/24525569",
-  "notes": "v0.9.0 is archived on Zenodo with a version DOI. v1.0.0 is cut when the author list, affiliations and funding on the About page are confirmed and a DOI-citable GBIF download replaces the API snapshot."
+  "gbif_download_doi": "10.15468/dl.km2fpq",
+  "gbif_download_key": "0018672-261214114630708",
+  "notes": "v0.9.0 is archived on Zenodo with a version DOI. The GBIF-download gate is met (doi:10.15468/dl.km2fpq); v1.0.0 is cut when the author list, affiliations and funding on the About page are confirmed."
 }
