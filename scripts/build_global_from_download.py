@@ -100,7 +100,7 @@ def stream(archive: Path, resolve_dataset_names: bool):
             # SIMPLE_CSV is tab-delimited and escapes tabs and newlines inside values,
             # so quote characters are literal data: QUOTE_NONE keeps them intact.
             reader = csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8", newline=""),
-                                    delimiter="	", quoting=csv.QUOTE_NONE)
+                                    delimiter="\t", quoting=csv.QUOTE_NONE)
             total = matched = 0
             for rec in reader:
                 total += 1

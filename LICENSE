@@ -15,8 +15,7 @@ The worldwide occurrence tables derived from GBIF download doi:10.15468/dl.km2fp
 (global_summary_by_species.csv, global_grid_summary.csv, global_country_summary.csv,
 global_analysis_summary.json, occurrences_global.geojson) are released under CC-BY-NC-4.0,
 because the GBIF download they are built from is CC-BY-NC-4.0 (GBIF.org (2026),
-doi:10.15468/dl.km2fpq). GBIF's own CC-BY-NC-4.0 remains the most restrictive licence among the
-download's records and prevails for these tables.
+doi:10.15468/dl.km2fpq).
 
 Geospatial layers
 -----------------

@@ -130,7 +130,7 @@ def run(records) -> int:
             keep = []
             for key, sp, rec in batch:
                 oid_raw = rec.get("occurrenceID") or ""
-                key_raw = rec.get("key") or ""
+                key_raw = str(rec.get("key") or "")
                 oid = str(oid_raw)
                 if key_raw:
                     dedupe_key: int | str = int(key_raw) if key_raw.isdigit() else key_raw

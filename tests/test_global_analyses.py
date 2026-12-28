@@ -76,6 +76,14 @@ class DedupTests(unittest.TestCase):
         G.run(iter(rows))
         self.assertEqual(len(self.written()), 2)
 
+    def test_key_as_int_is_kept_and_deduplicated(self):
+        rows = [
+            ("400", sp("sp_d"), rec(key=12345, occurrenceID="oid1")),
+            ("400", sp("sp_d"), rec(key=12345, occurrenceID="oid2")),
+        ]
+        G.run(iter(rows))
+        self.assertEqual(len(self.written()), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
